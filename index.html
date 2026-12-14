@@ -1,0 +1,3425 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f3e6ad">
+<title>Tổng món quầy</title>
+<meta name="claude:search" content="Ứng dụng gọi món cho quầy quán Hải sản Hương Lan: nhập nhanh phiếu order theo bàn bằng cách chạm món và cách chế biến, tự cộng tổng món cần báo bếp, đọc to cho bếp, tự trừ khi món đã ra, rồi tính tiền từng bàn với giảm giá, tiền thối, mã QR chuyển khoản và báo cáo cuối ca. Nền vàng như tờ menu giấy, tên quán viết tay trên nét cọ cam, chữ to, có hướng dẫn từng bước cho người lớn tuổi. Giống một máy POS gọi món hoặc màn hình bếp đơn giản.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tổng món">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3e6ad,#17140d);--card:light-dark(#fffdf3,#231f15);--ink:light-dark(#1b1712,#f6edcf);--mut:light-dark(#5e5443,#b9ad8e);--line:light-dark(#ddcd8f,#3a3322);--soft:light-dark(#f8efc8,#2c2719);
+--brush:light-dark(#e49a4c,#b8692a);--hot:light-dark(#c2560f,#f08a3c);--hotink:light-dark(#ffffff,#1b1206);--red:light-dark(#c8231b,#ff6b5e);--ok:light-dark(#1e7a3c,#4fd07f);--okink:light-dark(#ffffff,#08200f);
+--paper:light-dark(#fffbe8,#2a2516);--paperline:light-dark(#e3cf86,#4a4226);
+--hand:"Patrick Hand","Be Vietnam Pro",cursive;--r:16px;--nav:70px;--safe:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.45 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1.5px solid var(--line);background:var(--card);border-radius:14px;min-height:48px;padding:8px 14px;font-weight:600;touch-action:manipulation;transition:transform .08s}
+button:active:not(:disabled){transform:scale(.97)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hot{background:var(--hot);color:var(--hotink);border-color:var(--hot);font-weight:800}
+.okb{background:var(--ok);color:var(--okink);border-color:var(--ok);font-weight:800}
+.ghost{background:none}
+
+/* header in the menu's style */
+header{padding:12px max(16px,3vw) 12px;padding-top:max(12px,env(safe-area-inset-top,0px));display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;border-bottom:2px solid var(--ink)}
+.brand{flex:1 1 auto;display:flex;align-items:center;gap:10px}
+.shell{width:46px;height:46px;flex:none;color:var(--ink)}
+.shell path{stroke-width:1.6}
+.bt{position:relative;padding:2px 10px 0}
+.bt svg.sw{position:absolute;inset:-4px -6px -2px;width:calc(100% + 12px);height:calc(100% + 6px);stroke:none;fill:var(--brush);z-index:0}
+h1{position:relative;z-index:1;margin:0;font:400 clamp(28px,4.4vw,42px)/1 var(--hand);text-transform:uppercase;letter-spacing:.01em}
+.bt small{position:relative;z-index:1;display:block;font-size:13px;font-weight:600;margin-top:2px}
+.hb{display:flex;gap:6px;flex:1 1 100%}
+.hb button{flex:1;white-space:nowrap;justify-content:center;padding:6px 8px}
+@media(max-width:480px){.hb button svg{display:none}}
+.hb button{min-height:44px;padding:6px 12px;display:flex;align-items:center;gap:6px;font-size:15px;background:var(--card)}
+.hb button svg{width:20px;height:20px}
+#help{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stats{display:none;gap:6px;flex-wrap:wrap}
+.pill{background:var(--card);border:1.5px solid var(--line);border-radius:99px;padding:4px 12px;font-size:14px;display:flex;gap:6px;align-items:baseline;white-space:nowrap}
+.pill b{font-size:18px;font-weight:800}
+.pill.alert{background:var(--hot);color:var(--hotink);border-color:var(--hot)}
+.banner{background:var(--card);padding:10px max(16px,3vw);display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:15px;border-bottom:1.5px solid var(--line)}
+.banner[hidden]{display:none}
+.banner span{flex:1 1 220px}
+
+/* bottom tabs */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:7;display:flex;gap:4px;background:var(--card);border-top:2px solid var(--ink);padding:6px 8px calc(6px + var(--safe))}
+nav button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:14px;font-weight:700;color:var(--mut);padding:4px;min-height:58px;position:relative;border-radius:14px}
+nav button.on{color:var(--ink);background:var(--brush)}
+nav button svg{width:24px;height:24px}
+nav i{position:absolute;top:2px;left:calc(50% + 8px);font-style:normal;background:var(--red);color:#fff;border-radius:99px;padding:0 7px;font-size:13px;font-weight:800;line-height:20px}
+
+main{padding:18px max(16px,3vw) calc(var(--nav) + 104px + var(--safe))}
+section{display:none}
+section.on{display:block}
+.sh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 6px;flex-wrap:wrap}
+h2{margin:0;font:400 34px/1 var(--hand);position:relative;display:inline-block;padding:0 6px}
+h2::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:10px;background:var(--brush);border-radius:6px 2px 8px 3px;z-index:-1;transform:rotate(-1deg)}
+section,.box{isolation:isolate}
+.sh small{color:var(--mut);font-size:14px}
+.step{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800;margin:18px 0 8px}
+.step i{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:15px;flex:none}
+.step span{font-weight:500;color:var(--mut);font-size:14px}
+
+/* tables */
+.gt{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:7px}
+.tb{font-weight:800;font-size:22px;padding:0;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.tb small{font-size:12px;font-weight:700;color:var(--hot);margin-top:3px}
+.tb.busy{border-color:var(--hot);border-width:2px}
+.tb.late{border-color:var(--red);background:light-dark(#fde4df,#3a1612)}
+.tb.late small{color:var(--red)}
+.tb.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tb.on small{color:var(--brush)}
+
+/* search + cats */
+.srch{position:relative}
+.srch svg{position:absolute;left:13px;top:13px;color:var(--mut)}
+#q{width:100%;padding:10px 46px 10px 44px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);font-size:17px;min-height:50px}
+#qx{position:absolute;right:3px;top:3px;border:0;background:none;width:44px;min-height:44px;padding:0;display:grid;place-items:center;color:var(--mut)}
+#qx[hidden]{display:none}
+.cats,.chips{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:10px calc(-1*max(16px,3vw));padding:0 max(16px,3vw) 2px}
+.cats::-webkit-scrollbar,.chips::-webkit-scrollbar{display:none}
+.cats button,.chips button{flex:none;border-radius:99px;font-size:16px;min-height:46px;padding:6px 16px;white-space:nowrap}
+.cats button{font:400 21px/1 var(--hand);padding-top:9px}
+.cats button.on,.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips button b{margin-left:5px;font-weight:800}
+
+/* dishes */
+.gd{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}
+.dh{text-align:left;min-height:72px;font-weight:700;font-size:17px;line-height:1.2;display:flex;flex-direction:column;justify-content:center;gap:3px;position:relative;padding:10px 12px;border-radius:var(--r)}
+.dh small{font-weight:500;color:var(--mut);font-size:13px}
+.dh b{position:absolute;top:-8px;right:-6px;background:var(--hot);color:var(--hotink);border-radius:99px;min-width:30px;height:30px;display:grid;place-items:center;font-size:16px;box-shadow:0 0 0 3px var(--bg)}
+.dh.in{border-color:var(--hot);border-width:2px}
+.dh:disabled small{color:var(--red)}
+.empty{color:var(--mut);font-size:16px;padding:12px 0}
+
+/* current ticket bar */
+.cur{position:fixed;left:0;right:0;bottom:calc(var(--nav) + var(--safe));z-index:6;background:var(--card);border-top:2px solid var(--ink);border-radius:20px 20px 0 0;padding:10px max(16px,3vw)}
+.cur[hidden]{display:none}
+.curbar{display:flex;align-items:center;gap:10px}
+#curT{flex:1;border:0;background:none;text-align:left;padding:0;display:flex;align-items:center;gap:8px;min-height:52px}
+#curT b{display:block;font-size:18px;line-height:1.2}
+#curT span{display:block;font-size:14px;color:var(--mut);font-weight:500}
+#curT svg{transition:transform .15s}
+.cur.open #curT svg{transform:rotate(180deg)}
+#save{min-width:130px;min-height:54px;font-size:18px}
+.curbody{display:none;max-height:46vh;overflow:auto;margin-top:6px;border-top:1.5px dashed var(--line);padding-top:4px}
+.cur.open .curbody{display:block}
+.ci{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
+.ci .nm{flex:1;font-weight:700;line-height:1.25}
+.ci .nm small{display:block;font-weight:500;color:var(--mut);font-size:14px}
+.ci b{min-width:32px;text-align:center;font-size:20px}
+.ci button{width:46px;min-height:46px;padding:0;font-size:24px;font-weight:800;border-radius:50%}
+#note{width:100%;margin-top:10px;padding:10px 12px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);font-size:17px;min-height:50px}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.row>*{flex:1 1 140px}
+
+/* kitchen slip */
+.paper{background:var(--paper);border:2px solid var(--ink);border-radius:6px;padding:16px;margin:12px 0 18px;box-shadow:5px 5px 0 var(--ink)}
+.ph{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;border-bottom:2px dashed var(--paperline);padding-bottom:8px;margin-bottom:4px}
+.ph h3{margin:0;font:400 26px/1 var(--hand);text-transform:uppercase}
+.ph small{font-size:14px;color:var(--mut)}
+.total{display:flex;align-items:baseline;gap:8px;margin:6px 0 2px}
+.total b{font-size:48px;line-height:1;font-weight:800;color:var(--hot)}
+.total span{font-size:15px;color:var(--mut)}
+ul.tot{list-style:none;margin:0;padding:0}
+ul.tot li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 12px;padding:10px 0;border-top:1.5px dashed var(--paperline);align-items:center}
+ul.tot li:first-child{border-top:0}
+ul.tot .n{font-weight:800;font-size:18px}
+ul.tot .n em{font-style:normal;font-weight:600;color:var(--hot)}
+ul.tot .q{grid-row:span 2;font-size:34px;font-weight:800;min-width:48px;text-align:right;font-variant-numeric:tabular-nums}
+ul.tot .br{font-size:14px;color:var(--mut)}
+ul.tot .late{color:var(--red);font-weight:700}
+.notes{font-size:15px;margin-top:10px;padding:8px 12px;border-radius:10px;background:light-dark(#fde4df,#3a1612);color:var(--red);font-weight:700}
+.paper .empty{text-align:center;padding:24px 0}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:16px}
+.card .ph h3{font-size:22px}
+.hint{font-size:14px;color:var(--mut);margin:0}
+
+/* tickets */
+.tk{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);margin-bottom:12px;overflow:hidden;border-left:8px solid var(--ok)}
+.tk.warn{border-left-color:var(--hot)}
+.tk.late{border-left-color:var(--red)}
+.tkh{display:flex;align-items:center;gap:10px;padding:10px 12px 8px;flex-wrap:wrap}
+.tkh .t{font:400 32px/1 var(--hand);margin-right:auto}
+.tkh .t small{display:block;font:500 13px/1.3 "Be Vietnam Pro",sans-serif;color:var(--mut);margin-top:2px}
+.tkh .acts{display:flex;gap:6px;flex:1 1 100%}
+.tkh .acts button{flex:1}
+.tkh .m{color:var(--mut);font-size:14px;flex:1}
+.wait{font-weight:800;font-variant-numeric:tabular-nums;font-size:16px;padding:4px 12px;border-radius:99px;background:var(--soft)}
+.tk.warn .wait{background:var(--hot);color:var(--hotink)}
+.tk.late .wait{background:var(--red);color:#fff}
+.tag{font-size:12.5px;border-radius:6px;padding:2px 7px;background:var(--soft);font-weight:700;white-space:nowrap;color:var(--mut);vertical-align:2px}
+.tag.new{background:var(--hot);color:var(--hotink)}
+.it{display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid var(--line);flex-wrap:wrap}
+.it .nm{flex:1 1 150px;font-weight:700;line-height:1.3}
+.it .nm em{font-style:normal;font-weight:600;color:var(--hot)}
+.it .nm small{display:block;font-weight:500;color:var(--mut);font-size:14px}
+.it.done .nm{color:var(--mut);text-decoration:line-through}
+.it .rq{font-weight:800;font-size:17px;min-width:58px;text-align:right}
+.it button{min-width:76px;min-height:50px;font-size:17px}
+.tkn{padding:8px 12px;border-top:1px solid var(--line);font-size:15px;color:var(--red);font-weight:700}
+.allb{min-height:42px;padding:4px 12px;font-size:15px}
+details{margin-top:14px;color:var(--mut)}
+summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:700}
+.dl{font-size:15px;padding:6px 0;border-top:1px solid var(--line)}
+
+/* sheet */
+#dlg{position:fixed;inset:0;background:rgb(20 14 4/.55);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+#dlg[hidden]{display:none}
+.box{background:var(--card);border-radius:24px 24px 0 0;padding:10px 18px calc(20px + var(--safe));width:100%;max-width:640px;max-height:90%;overflow:auto;border-top:2px solid var(--ink)}
+.box::before{content:"";display:block;width:44px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 12px}
+.box h3{margin:0 0 6px;font:400 32px/1.05 var(--hand)}
+.box p{margin:6px 0;font-size:15px;color:var(--mut)}
+.box label{display:block;font-size:15px;color:var(--ink);margin:16px 0 6px;font-weight:700}
+.box textarea,.box input{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);font-size:17px}
+.box textarea{min-height:280px;font-size:15px;line-height:1.5}
+.box .danger{color:var(--red);border-color:var(--red);background:none;width:100%;margin-top:10px}
+.box .chips{margin:8px 0 0;padding:0;flex-wrap:wrap}
+.vg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:9px;margin-top:10px}
+.vg button{min-height:64px;font-size:18px}
+
+/* guide */
+.g h4{font:400 26px/1.1 var(--hand);margin:22px 0 6px;display:flex;align-items:center;gap:10px}
+.g h4 i{font:800 16px/1 "Be Vietnam Pro",sans-serif;font-style:normal;background:var(--brush);color:var(--ink);border-radius:8px;padding:5px 9px}
+.g ol{margin:0;padding-left:0;list-style:none;counter-reset:s}
+.g li{counter-increment:s;position:relative;padding:8px 0 8px 44px;font-size:17px;line-height:1.45;border-bottom:1px dashed var(--line)}
+.g li::before{content:counter(s);position:absolute;left:0;top:8px;width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:16px}
+.g .demo{display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:2px 10px;font-weight:800;font-size:15px;min-height:30px;vertical-align:1px;white-space:nowrap}
+.g .demo.hot{background:var(--hot);color:var(--hotink);border-color:var(--hot)}
+.g .demo.okb{background:var(--ok);color:var(--okink);border-color:var(--ok)}
+.g .demo.dk{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.g .demo.rd{border-color:var(--red);color:var(--red);border-width:2px}
+.g .tip{background:var(--soft);border-radius:12px;padding:12px 14px;margin-top:14px;font-size:16px}
+.g .tip b{color:var(--hot)}
+.zs{display:flex;gap:8px}
+.zs button{flex:1}
+.zs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* voice reading overlay */
+#rd{position:fixed;inset:0;z-index:25;background:var(--bg);display:flex;flex-direction:column;overflow:auto;padding:max(14px,env(safe-area-inset-top,0px)) max(16px,3vw) calc(16px + var(--safe))}
+#rd[hidden]{display:none}
+.rdh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:800;font-size:17px}
+.rdh i{width:14px;height:14px;border-radius:50%;background:var(--red);flex:none;animation:fl2 1s steps(2) infinite}
+.rdh.done i{background:var(--ok);animation:none}
+#rdQ{margin-left:auto;font-size:14px;color:var(--mut);font-weight:600}
+@keyframes fl2{50%{opacity:.2}}
+.rdt{font:400 clamp(52px,14vw,96px)/1 var(--hand);margin:14px 0 4px;position:relative;display:inline-block;padding:0 8px;align-self:flex-start}
+.rdt::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:22px;background:var(--brush);border-radius:8px 3px 10px 4px;z-index:-1}
+#rd{isolation:isolate}
+.rdu{display:inline-block;background:var(--red);color:#fff;font-weight:800;border-radius:8px;padding:4px 10px;font-size:16px;margin:4px 0}
+.rdl{list-style:none;margin:8px 0;padding:0;flex:1}
+.rdl li{display:flex;align-items:center;gap:12px;padding:12px 10px;border-bottom:2px dashed var(--line);font-size:clamp(20px,5.4vw,28px);font-weight:800;line-height:1.2;border-radius:12px}
+.rdl li span{flex:1}
+.rdl li em{font-style:normal;color:var(--hot)}
+.rdl li b{font-size:1.5em;min-width:1.4em;text-align:right}
+.rdl li.now{background:var(--ink);color:var(--bg)}
+.rdl li.now em{color:var(--brush)}
+.rdl li.nt{font-size:18px;color:var(--red);font-weight:700}
+.rdmsg{font-size:16px;color:var(--mut);margin:6px 0 0;min-height:24px}
+#rd .okb{min-height:64px;font-size:20px}
+@media(prefers-reduced-motion:reduce){.rdh i{animation:none}}
+#rd:not([hidden])~#toast{top:auto;bottom:calc(190px + var(--safe))}
+
+/* bill */
+.bt2{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 14px;width:100%;text-align:left;margin-bottom:10px;padding:12px 14px;border-radius:var(--r);min-height:76px}
+.btn{font:400 34px/1 var(--hand)}
+.bti{font-size:14px;color:var(--mut);font-weight:500;line-height:1.4}
+.bti em{font-style:normal;color:var(--red);font-weight:700}
+.bt2 b{font-size:20px;font-weight:800}
+#ttBack{min-height:44px}
+.rcw{padding:14px 12px}
+.rc{font-size:16px}
+.rch{text-align:center;display:flex;flex-direction:column;gap:2px;border-bottom:2px dashed var(--paperline);padding-bottom:8px}
+.rch b{font:400 28px/1.05 var(--hand)}
+.rch span{font-size:13px;color:var(--mut)}
+.rcm{text-align:center;padding:8px 0;display:flex;flex-direction:column}
+.rcm b{font-size:17px}.rcm span{font-size:13px;color:var(--mut)}
+.rct{width:100%;border-collapse:collapse}
+.rct th{font-size:13px;color:var(--mut);text-align:left;font-weight:600;padding:4px 0;border-bottom:1.5px solid var(--paperline)}
+.rct th:nth-child(2),.rct td:nth-child(2){text-align:center;width:40px}
+.rct th:last-child,.rct td:last-child{text-align:right;white-space:nowrap}
+.rct td{padding:9px 0;border-bottom:1px dashed var(--paperline);vertical-align:top;font-weight:700;cursor:pointer}
+.rct td small{display:block;font-weight:500;color:var(--mut);font-size:13px}
+.rct tr.miss td{color:var(--red)}.rct tr.miss td small{color:var(--red)}
+.rct td em{font-style:normal;text-decoration:underline}
+.rcs{margin-top:8px}
+.rcs div{display:flex;justify-content:space-between;padding:3px 0;font-size:15px}
+.rcs .rtot{border-top:2px solid var(--ink);margin-top:6px;padding-top:8px;font-size:20px;font-weight:800}
+.rcf{text-align:center;font:400 20px/1.2 var(--hand);margin:12px 0 0}
+.warnb{background:var(--soft);border-left:6px solid var(--hot);border-radius:10px;padding:10px 12px;margin:6px 0;font-size:15px}
+.warnb.red{border-left-color:var(--red);color:var(--red)}
+.chips.wr{flex-wrap:wrap;margin-left:0;margin-right:0;padding:0}
+.big2{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin:16px 0 10px;padding:14px 16px;background:var(--ink);color:var(--bg);border-radius:var(--r)}
+.big2 span{font-weight:600}.big2 b{font-size:clamp(30px,8vw,44px);line-height:1}
+.seg{display:flex;gap:6px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:4px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:none;min-height:52px;font-size:18px}
+.seg button.on{background:var(--brush);color:var(--ink)}
+#given{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);font-size:24px;font-weight:800;min-height:56px}
+.chg{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:12px;flex-wrap:wrap}
+.chg span{font-weight:700}.chg b{font-size:30px;color:var(--ok)}
+.chg.neg b{color:var(--red)}
+.qrbox{text-align:center}
+.qr{width:min(260px,70vw);height:auto;image-rendering:pixelated;background:#fff;padding:8px;border-radius:12px}
+.qri{display:flex;flex-direction:column;gap:2px;margin:8px 0}
+.qri b{font-size:28px}.qri span{font-size:15px;color:var(--mut)}
+.big3{min-height:64px;font-size:20px}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0}
+.kp div{background:var(--soft);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column}
+.kp span{font-size:13px;color:var(--mut)}.kp b{font-size:20px}
+.bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;padding:3px 0}
+.bar i{height:12px;background:var(--brush);border-radius:6px}
+.bar b{font-size:14px}
+#printArea{display:none}
+@media print{body>*:not(#printArea){display:none!important}#printArea{display:block;color:#000;font-family:sans-serif}#printArea .rc{width:72mm;margin:0 auto}#printArea *{color:#000!important;background:none!important}@page{size:80mm auto;margin:3mm}}
+
+/* toast */
+#toast{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top,0px));transform:translate(-50%,-10px);background:var(--ink);color:var(--bg);padding:6px 6px 6px 16px;border-radius:14px;font-weight:700;z-index:30;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 32px);font-size:16px;min-height:52px}
+#toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toast button{background:var(--brush);border:0;color:var(--ink);font-weight:800;min-height:40px;padding:4px 12px}
+#toast button[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.alert{position:sticky;top:0;z-index:5;background:var(--red);color:#fff;padding:8px max(16px,3vw);display:flex;gap:8px 10px;align-items:center;flex-wrap:wrap;font-weight:800;font-size:18px;line-height:1.3;animation:fl 1.2s steps(2) infinite}
+.alert[hidden]{display:none}
+.alert span{flex:1 1 100%}
+.alert button{flex:1;background:#fff;color:#a3170f;border-color:#fff;font-weight:800;min-height:44px;padding:6px 8px;white-space:nowrap}
+.alert button.ghost{background:none;color:#fff;border-color:#fff}
+@keyframes fl{50%{background:#8c120c}}
+@media(prefers-reduced-motion:reduce){.alert{animation:none}}
+.tb.urg{background:var(--red);color:#fff;border-color:var(--red)}
+.tb.urg small{color:#fff}
+.tk.urg{border-left-color:var(--red);box-shadow:0 0 0 2.5px var(--red)}
+.tag.red{background:var(--red);color:#fff}
+.urgb{color:var(--red);border:2px solid var(--red);background:none;font-weight:800}
+.urgb.on{background:var(--red);color:#fff}
+.gb{min-height:42px;padding:4px 12px;font-size:15px}
+
+@media(min-width:1100px){
+ #p-tt{display:none!important}
+ main.ttm{display:block}main.ttm section{display:none!important}main.ttm #p-tt{display:block!important;max-width:760px;margin:0 auto}
+ nav{left:50%;right:auto;transform:translateX(-50%);width:560px;border:2px solid var(--ink);border-radius:20px 20px 0 0}
+ header{position:sticky;top:0;z-index:6;background:var(--bg)}
+ .stats{display:flex}.hb{flex:0 1 auto}.hb button{flex:none}
+ main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.95fr) minmax(0,1fr);gap:26px;align-items:start;padding-bottom:calc(var(--nav) + 40px)}
+ section{display:block}
+ .cur{position:static;border:2px solid var(--ink);border-radius:var(--r);margin-top:18px;padding:12px 14px}
+ .cur[hidden]{display:block}
+ .cur .curbody{display:block}
+ #curT{pointer-events:none}#curT svg{display:none}
+ #toast{top:auto;bottom:calc(var(--nav) + 24px)}
+ .alert{top:var(--hh,80px)}
+ .alert span{flex:1 1 auto}.alert button{flex:none}
+ .cats,.chips{flex-wrap:wrap;margin-left:0;margin-right:0;padding:0}
+}
+</style>
+</head>
+<body>
+<header id="hd">
+ <div class="brand">
+  <svg class="shell" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 40 8 20a17 17 0 0 1 32 0z"/><path d="M24 40 13 13M24 40 19 9M24 40V8M24 40l5-31M24 40l11-27M24 40 8 20M24 40l16-20"/><path d="M19 40h10l-2 4h-6z"/></svg>
+  <div class="bt"><svg class="sw" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"><path d="M6 14c40-8 90-6 140-9s100 0 148 3c5 6 4 14-2 18 6 4 6 12 1 17-4 8-30 6-60 8-50 3-110 2-160 1-28 0-58 3-68-6-5-8 0-14 6-17-6-4-7-11-5-15z"/></svg><h1>Hải sản Hương Lan</h1><small>Tổng món quầy</small></div>
+ </div>
+ <div class="hb">
+  <button id="help" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5h.01"/></svg>Hướng dẫn</button>
+  <button id="undo" type="button"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Quay lại</button>
+  <button id="set" type="button" aria-label="Cài đặt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Cài đặt</button>
+ </div>
+ <div class="stats" id="stats"></div>
+</header>
+<div class="banner" id="banner" hidden>
+ <span>Đang có 4 phiếu mẫu để tập bấm thử. Menu là menu thật của quán.</span>
+ <button id="clrSample" class="hot" type="button">Xóa phiếu mẫu, bắt đầu dùng</button>
+</div>
+<div class="alert" id="alert" hidden role="alert"><span id="alertT"></span><button id="alertCopy" type="button">Đọc nhắc bếp</button><button id="alertGo" type="button">Xem</button><button id="alertOk" type="button" class="ghost">Tắt chuông</button></div>
+<main>
+ <section id="p-in">
+  <div class="sh"><h2>Nhập phiếu</h2><small id="inHint"></small></div>
+  <div class="step"><i>1</i>Chạm số bàn</div>
+  <div class="gt" id="tables"></div>
+  <div class="step"><i>2</i>Chạm món <span>gọi 2 đĩa thì chạm 2 lần</span></div>
+  <div class="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Tìm món, gõ không dấu cũng được" autocomplete="off"><button id="qx" type="button" aria-label="Xóa chữ tìm kiếm" hidden><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  <div class="cats" id="cats"></div>
+  <div class="gd" id="dishes"></div>
+  <div class="cur" id="cur">
+   <div class="curbar">
+    <button id="curT" type="button" aria-expanded="false"><div><b id="curH"></b><span id="curS"></span></div><svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button>
+    <button id="save" class="hot" type="button">Lưu phiếu</button>
+   </div>
+   <div class="curbody">
+    <div id="curList"></div>
+    <input id="note" type="text" placeholder="Ghi chú cho bếp: ít cay, không hành…" autocomplete="off">
+    <div class="row"><button id="urgT" type="button" class="urgb">Phiếu gấp</button><button id="clr" type="button" class="ghost">Xóa phiếu đang nhập</button></div>
+   </div>
+  </div>
+ </section>
+ <section id="p-bao">
+  <div class="sh"><h2>Báo bếp</h2><small id="lastRep"></small></div>
+  <div class="paper">
+   <div class="ph"><h3>Phiếu báo bếp</h3><small id="nowT"></small></div>
+   <div id="newTot"></div>
+   <div class="row"><button id="speakAll" class="hot" type="button">Đọc to cho bếp</button></div>
+   <div class="row"><button id="copy" type="button">Copy gửi Zalo bếp</button><button id="rep" type="button" class="ghost">Tôi đã báo rồi</button></div>
+  </div>
+  <div class="card">
+   <div class="ph"><h3>Bếp còn nợ</h3><small>đã báo, chưa lên</small></div>
+   <div id="missTot"></div>
+   <div class="row"><button id="copyMiss" type="button">Copy danh sách nhắc bếp</button></div>
+  </div>
+  <p class="hint">Đồ uống do quầy tự làm nên không tính vào báo bếp, nhưng vẫn theo dõi ở mục Ra món.</p>
+ </section>
+ <section id="p-tt">
+  <div class="sh"><h2 id="ttTitle">Tính tiền</h2><button type="button" id="ttBack" class="ghost" hidden>‹ Danh sách bàn</button></div>
+  <div id="ttBody"></div>
+ </section>
+ <section id="p-ra">
+  <div class="sh"><h2>Ra món</h2><small>Bàn chờ lâu nhất ở trên cùng</small></div>
+  <div class="chips" id="chips"></div>
+  <div id="tickets"></div>
+  <details id="doneBox"><summary id="doneSum"></summary><div id="doneList"></div></details>
+ </section>
+</main>
+<nav id="tabs">
+ <button type="button" data-tab="in"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Nhập phiếu</button>
+ <button type="button" data-tab="bao"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Báo bếp</button>
+ <button type="button" data-tab="ra"><svg viewBox="0 0 24 24"><path d="M3 18h18M5 18a7 7 0 0 1 14 0M12 8V6M10 6h4"/></svg>Ra món</button>
+ <button type="button" data-tab="tt"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v.01M18 15v.01"/></svg>Tính tiền</button>
+</nav>
+<div id="dlg" hidden><div class="box" id="box" role="dialog" aria-modal="true"></div></div>
+<div id="rd" hidden role="dialog" aria-modal="true" aria-label="Đang đọc cho bếp">
+ <div class="rdh" id="rdH"><i></i><span id="rdSt">Đang đọc to cho bếp</span><span id="rdQ"></span></div>
+ <div class="rdt" id="rdT"></div>
+ <div id="rdU"></div>
+ <ul class="rdl" id="rdL"></ul>
+ <p class="rdmsg" id="rdMsg"></p>
+ <div class="row"><button id="rdOk" type="button" class="okb">Bếp đã nghe rõ</button></div>
+ <div class="row"><button id="rdAgain" type="button">Đọc lại</button><button id="rdLater" type="button" class="ghost">Để sau</button></div>
+</div>
+<div id="printArea"></div>
+<div id="toast" role="status"><span id="toastT"></span><button id="toastU" type="button">Quay lại</button></div>
+<template id="guideT">
+ <div class="g">
+  <h3>Hướng dẫn sử dụng</h3>
+  <p>Có 4 việc chính: <b>nhập phiếu</b>, <b>báo bếp</b>, <b>ra món</b>, <b>tính tiền</b>. Bốn nút này luôn nằm ở dưới cùng màn hình.</p>
+
+  <h4><i>Việc 1</i>Có phiếu order mới</h4>
+  <ol>
+   <li>Bấm <span class="demo">Nhập phiếu</span> ở dưới cùng.</li>
+   <li>Chạm <b>số bàn</b> trên phiếu giấy. Ô bàn chuyển sang <span class="demo dk">màu đen</span> là đã chọn.</li>
+   <li>Chạm <b>nhóm món</b> (Ốc, Mực, Ngao…), rồi chạm <b>tên món</b>.</li>
+   <li>Hiện ra bảng cách làm: chạm <span class="demo hot">Hấp</span>, <span class="demo hot">Bơ tỏi</span>… Món tính cân thì chạm <b>số cân</b> trước, chưa cân thì bỏ qua.</li>
+   <li>Khách gọi 2 đĩa thì <b>chạm 2 lần</b>. Số màu cam trên món cho biết đã chọn mấy đĩa.</li>
+   <li>Ghi xong cả phiếu thì bấm <span class="demo hot">Lưu phiếu</span> ở dưới.</li>
+   <li><b>Máy tự đọc to phiếu cho bếp, đọc 2 lần.</b> Chờ bếp hô <b>"Rõ"</b> rồi bấm <span class="demo okb">Bếp đã nghe rõ</span>. Bếp chưa nghe thì bấm <span class="demo">Đọc lại</span>.</li>
+  </ol>
+
+  <h4><i>Việc 2</i>Báo xuống bếp</h4>
+  <ol>
+   <li>Bấm <span class="demo">Báo bếp</span> ở dưới cùng. Máy đã tự cộng tất cả các phiếu mới, số to bên phải là số đĩa.</li>
+   <li>Phiếu nào chưa được bếp xác nhận vẫn nằm ở đây. Bấm <span class="demo hot">Đọc to cho bếp</span> để máy đọc lại từng bàn.</li>
+   <li>Muốn gửi Zalo: bấm <span class="demo">Copy gửi Zalo bếp</span>, mở nhóm Zalo bếp, giữ ngón tay vào ô chat, chọn <b>Dán</b> rồi gửi.</li>
+  </ol>
+
+  <h4><i>Việc 3</i>Bếp đưa món lên</h4>
+  <ol>
+   <li>Bấm <span class="demo">Ra món</span> ở dưới cùng.</li>
+   <li>Tìm bàn, bấm <span class="demo okb">Ra 1</span> cạnh món vừa lên. Máy tự trừ.</li>
+   <li>Nhiều bàn cùng gọi một món: chạm tên món ở hàng trên cùng, máy chỉ hiện các bàn đang chờ món đó.</li>
+  </ol>
+
+  <h4><i>Việc 4</i>Khách giục món, chuông kêu</h4>
+  <ol>
+   <li>Khách giục: vào <span class="demo">Ra món</span>, tìm bàn, bấm <span class="demo rd">Khách giục</span>, rồi bấm <span class="demo" style="background:var(--red);color:#fff;border-color:var(--red)">Đọc to nhắc bếp GẤP</span>. Máy sẽ đọc to cho bếp nghe.</li>
+   <li>Bàn chờ quá lâu thì <b>chuông kêu</b> và hiện <b style="color:var(--red)">vạch đỏ nhấp nháy</b> trên cùng. Bấm <b>Đọc nhắc bếp</b> để máy đọc to giục bếp, rồi bấm <b>Tắt chuông</b>.</li>
+   <li>Nếu bàn đó vẫn chưa có món, 10 phút sau chuông sẽ kêu lại.</li>
+   <li>Khi nhập phiếu, khách dặn làm nhanh thì bấm <span class="demo rd">Phiếu gấp</span> trước khi lưu.</li>
+  </ol>
+
+  <h4><i>Việc 5</i>Khách gọi tính tiền</h4>
+  <ol>
+   <li>Bấm <span class="demo">Tính tiền</span> ở dưới cùng, chạm vào <b>số bàn</b>. Máy đã cộng sẵn tất cả các phiếu của bàn đó, kể cả gọi thêm.</li>
+   <li>Dòng <b style="color:var(--red)">màu đỏ</b> là món chưa có giá (theo thời giá) hoặc chưa cân: chạm vào để nhập giá, số ký.</li>
+   <li>Khách không lấy món chưa ra: chạm vào món, bấm <span class="demo rd">Bớt 1 phần</span>.</li>
+   <li>Giảm giá hoặc phụ thu: chạm <span class="demo">Giảm 5%</span>, <span class="demo">Bớt lẻ</span> hoặc <span class="demo">Nhập số khác…</span>.</li>
+   <li>Tiền mặt: chạm số tiền khách đưa, máy tự tính <b>tiền thối</b>. Chuyển khoản: cho khách quét <b>mã QR</b>, số tiền đã điền sẵn.</li>
+   <li>Nhận đủ tiền rồi mới bấm <span class="demo okb">Đã thu tiền xong</span>. Muốn gửi hóa đơn cho khách thì bấm <span class="demo">Copy hóa đơn</span>.</li>
+   <li>Cuối ca: trong <span class="demo">Tính tiền</span> có <b>Báo cáo ca</b>, bấm <b>Copy báo cáo</b> gửi chủ quán.</li>
+  </ol>
+
+  <h4><i>Việc 6</i>Sao lưu cuối ca</h4>
+  <ol>
+   <li>Vào <span class="demo">Cài đặt</span>, bấm <b>Kết thúc ca</b>. Máy nhắc 2 bước: <b>Copy báo cáo ca</b> và <b>Lưu file sao lưu</b>.</li>
+   <li>Mở Zalo, gửi file vừa lưu (trong thư mục Tải xuống) vào <b>Cloud của tôi</b> hoặc nhóm chủ quán.</li>
+   <li>Mất dữ liệu: vào <span class="demo">Cài đặt</span> → <b>Sao lưu, khôi phục</b> → <b>Chọn file sao lưu</b>, hoặc bấm <b>Lấy lại</b> ở bản tự lưu trong máy.</li>
+  </ol>
+
+  <h4><i>Mẹo</i>Đưa app ra màn hình điện thoại</h4>
+  <ol>
+   <li>Mở app bằng <b>Chrome</b>, bấm dấu <b>⋮</b> góc trên bên phải.</li>
+   <li>Chọn <b>Thêm vào màn hình chính</b> rồi bấm <b>Thêm</b>. Từ giờ chạm biểu tượng là vào app.</li>
+  </ol>
+
+  <h4><i>Lưu ý</i>Nhìn màu là biết</h4>
+  <ol>
+   <li>Ô bàn có <span class="demo rd">viền đỏ</span> và số phút: bàn chờ lâu, <b>làm trước</b>.</li>
+   <li>Phiếu có vạch <b style="color:var(--ok)">xanh</b> là bình thường, <b style="color:var(--hot)">cam</b> là sắp lâu, <b style="color:var(--red)">đỏ</b> là đã quá lâu.</li>
+   <li>Bấm nhầm: bấm <span class="demo">Quay lại</span> trên thông báo màu đen, hoặc nút Quay lại ở trên cùng.</li>
+   <li>Hết ca: vào <span class="demo">Cài đặt</span>, bấm <b>Kết thúc ca</b> để xóa phiếu.</li>
+   <li>Muốn tắt hoặc nghe thử âm thanh: vào <span class="demo">Cài đặt</span>. Nhớ để <b>loa điện thoại to</b> và không để chế độ im lặng.</li>
+  </ol>
+
+  <div class="tip"><b>Chữ nhỏ quá?</b> Chọn cỡ chữ ở đây, máy sẽ nhớ:
+   <div class="zs row" id="zs"><button type="button" data-z="1">Vừa</button><button type="button" data-z="1.15">To</button><button type="button" data-z="1.3">Rất to</button></div>
+  </div>
+  <div class="row"><button type="button" class="hot" id="gClose">Đã hiểu, bắt đầu dùng</button></div>
+ </div>
+</template>
+<script>/* qrcode-generator 1.4.4, MIT license, Kazuhiko Arase */
+//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(row * cellSize, col * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+
+</script>
+<script>
+{
+const K='tongmon-v2';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[đĐ]/g,'d').toLowerCase();
+const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const mins=t=>Math.max(0,Math.floor((Date.now()-t)/60000));
+const kg=w=>w?String(w).replace('.',',')+'kg':'';
+const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}};
+
+const MENU_TXT=`# Ốc
+Ốc mít | Hấp 90, Xào mắm gừng 90
+Ốc hương | Hấp 210, Nướng 210, Xào 210, Rang bơ muối 210, Trứng muối 230, Bơ tỏi 230
+Ốc móng tay | Hấp 170, Xào 170, Hấp cải 180, Xào rau muống 180, Trứng muối 200, Bơ tỏi 200
+# Mực
+Mực trứng | Hấp 160, Xào 160, Chiên 160
+Mực một nắng | Nướng sa tế 650, Rang muối 650, Hấp 650, Xào 650 | kg
+Râu mực | Hấp 140, Xào 140
+Răng mực | Chiên 165, Rang muối 165, Nướng sa tế 165, Bơ tỏi 165
+# Ngao
+Ngao trắng | Hấp 60, Xào 60, Hấp cải 80, Hấp Thái 90
+Ngao hoa | Hấp 140, Xào 140, Hấp cải 140, Hấp Thái 150
+Ngao mỡ | Hấp 100, Xào 100, Hấp Thái 130, Hấp cải 130
+# Sò - Hàu
+Sò huyết | Hấp 210, Xào 210, Nướng 210, Bơ tỏi 230
+Sò lông (tạm ngừng) | Nướng mọi 120, Hấp 120, Xào 120, Nướng mỡ hành 140, Bơ tỏi 150
+Cồi điệp | Trứng muối 180, Bơ tỏi 180
+Sò điệp | Nướng mỡ hành 40, Bơ tỏi 40
+Sò dương | Nướng mỡ hành, Bơ tỏi
+Hàu | Nướng mỡ hành 30, Gỏi 30
+Tu hài | Nướng mỡ hành, Hấp
+Bào ngư | Nướng mỡ hành 95, Bơ tỏi 95
+# Tôm - Bề bề
+Tôm | Nướng 750, Hấp 750, Rang muối 750, Gỏi tái chanh 750, Trứng muối 800, Bơ tỏi 800 | kg
+Bề bề to | Hấp 800, Me 800, Rang muối 800, Bơ tỏi 800 | kg
+# Gỏi
+Gỏi tôm Tây Bắc | 240
+Gỏi tá lả | 345
+# Cua - Ghẹ
+Cua thịt | Hấp 850, Me 850, Trứng muối 900, Bơ tỏi 900 | kg
+Cua gạch | Hấp 950, Me 950, Trứng muối 1000, Bơ tỏi 1000 | kg
+Cua thiên nhiên | | kg
+Ghẹ to | | kg
+Tôm hùm | | kg
+# Món khác
+Trứng cút lộn | Luộc 60, Me 60
+Nộm sứa | 70
+Nem chua rán | 80
+Dưa chuột chua ngọt | 30
+Cá trứng chiên | 120
+# Cháo - Miến
+Combo bún hải sản + trà | 65
+Miến | Suất nhỏ 100, Suất lớn 150
+Cháo hàu | Nhỏ 80, Lớn 200
+Cháo cua | Nhỏ 80, Lớn 200
+Cháo sò | Nhỏ 90, Lớn 220
+Cháo bào ngư | Nhỏ 110, Lớn 250
+# Lẩu
+Lẩu hải sản | 150
+Cua thịt (lẩu) | 850 | kg
+Cua gạch (lẩu) | 950 | kg
+Tôm sú (lẩu) | 150
+Tôm hùm (lẩu) | | kg
+Ghẹ (lẩu) | | kg
+Cua thiên nhiên (lẩu) | | kg
+Mực một nắng (lẩu) | 650 | kg
+Mực trứng (lẩu) | 120
+Râu mực (lẩu) | 140
+Ngao hoa (lẩu) | 150
+Ngao trắng (lẩu) | 60
+Thêm rau | 60
+Thêm mỳ | 5
+# Đồ uống (quầy)
+Nước suối | 10
+Coca | 15
+Sprite | 15
+Trà đá | 20
+Bia Hà Nội | 30
+Bia Trúc Bạch | 40
+Hà Nội Keg | 90
+Rượu táo mèo | Nhỏ 100, To 295
+Rượu mơ | Nhỏ 100, To 295
+Rượu vang | 450`;
+
+function parseMenu(txt,old,next){
+ let cat='Khác',bar=false;const menu=[],used=new Set();
+ const k=x=>Math.round(parseFloat(String(x).replace(',','.'))*1000);
+ for(let line of txt.split('\n')){line=line.trim();if(!line)continue;
+  if(line[0]==='#'){const c=line.replace(/^#+/,'').trim();bar=/\(quầy\)/i.test(c);cat=c.replace(/\(quầy\)/i,'').trim()||'Khác';continue}
+  const p=line.split('|').map(s=>s.trim());
+  const off=/\(tạm ngừng\)/i.test(p[0]),name=p[0].replace(/\(tạm ngừng\)/i,'').trim();if(!name)continue;
+  const vs=[],vp={};let bp=null;
+  for(const x of (p[1]||'').split(',').map(s=>s.trim()).filter(Boolean)){const m=x.match(/^(.*?)\s*(\d+(?:[.,]\d+)?)\s*k?$/i);
+   if(m&&!m[1])bp=k(m[2]);else if(m){vs.push(m[1]);vp[m[1]]=k(m[2])}else vs.push(x)}
+  const u=/kg/i.test(p[2]||'')?'kg':'';
+  const o=old.find(x=>x.name===name&&!used.has(x.id));const id=o?o.id:next++;used.add(id);
+  menu.push({id,name,cat,bar,off,vs,vp,bp,u});
+ }
+ return {menu,next};
+}
+function menuTxt(){
+ let c=null;const out=[];
+ for(const d of S.menu){const cc=d.cat+(d.bar?' (quầy)':'');if(cc!==c){out.push('# '+cc);c=cc}
+  const parts=d.vs.map(v=>d.vp&&d.vp[v]!=null?v+' '+d.vp[v]/1000:v);if(d.bp!=null)parts.push(String(d.bp/1000));
+  let l=d.name+(d.off?' (tạm ngừng)':'');if(parts.length||d.u)l+=' | '+parts.join(', ');if(d.u)l+=' | kg';out.push(l)}
+ return out.join('\n');
+}
+const dish=id=>S.menu.find(x=>x.id===id);
+
+function seed(){
+ const {menu,next}=parseMenu(MENU_TXT,[],1),now=Date.now();
+ const f=n=>menu.find(x=>x.name===n);
+ const it=(n,v,q,o={})=>{const d=f(n);return {m:d.id,n:d.name,v,q,w:o.w||null,u:d.u,p:d.vp[v]!=null?d.vp[v]:d.bp,k:!d.bar,s:o.s?q:0,d:o.d||0}};
+ const tk=(id,table,ago,items,note='')=>({id,table,t:now-ago*60000,add:false,note,items});
+ return {v:3,bills:[],adj:{},billSeq:0,sample:true,tables:15,late:15,seq:4,nextId:next,menu,last:now-12*60000,tickets:[
+  tk(1,3,19,[it('Ốc hương','Bơ tỏi',2,{s:1,d:1}),it('Ngao hoa','Hấp Thái',1,{s:1}),it('Tôm','Nướng',1,{s:1,w:0.8}),it('Bia Hà Nội','',6,{s:1,d:6})]),
+  tk(2,7,12,[it('Ốc hương','Bơ tỏi',1,{s:1}),it('Sò huyết','Nướng',1,{s:1}),it('Lẩu hải sản','',1,{s:1,d:1}),it('Trà đá','',4,{s:1,d:4})],'Lẩu ít cay'),
+  tk(3,12,4,[it('Ốc hương','Bơ tỏi',1),it('Ngao hoa','Hấp Thái',2),it('Cua thịt','Trứng muối',1,{w:1.2})]),
+  tk(4,5,1,[it('Răng mực','Rang muối',1),it('Ốc móng tay','Xào rau muống',1),it('Coca','',2)])]};
+}
+function load(){try{const r=localStorage.getItem(K);if(r){const o=JSON.parse(r);if(o&&o.menu&&o.tickets){
+ if((o.v||0)<3){const def=parseMenu(MENU_TXT,[],1).menu;for(const d of o.menu){const x=def.find(y=>y.name===d.name);if(!d.vp)d.vp=x?x.vp:{};if(d.bp===undefined)d.bp=x?x.bp:null}o.v=3}
+ o.bills=o.bills||[];o.adj=o.adj||{};return o}}}catch(e){}return null}
+let dirty=false;
+function persist(){dirty=true;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+/* ===== Sao lưu ===== */
+const BK='tongmon-bk';
+function snapList(){try{return JSON.parse(localStorage.getItem(BK)||'[]')}catch(e){return []}}
+function autoSnap(why){
+ const it={t:Date.now(),why,b:(S.bills||[]).length,k:S.tickets.length,sum:(S.bills||[]).reduce((x,b)=>x+b.total,0),data:JSON.stringify(S)};
+ let L=snapList();L.unshift(it);L=L.slice(0,8);
+ for(let n=L.length;n>0;n--){try{localStorage.setItem(BK,JSON.stringify(L.slice(0,n)));return}catch(e){}}
+}
+function b64(buf){const a=new Uint8Array(buf);let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s)}
+function unb64(str){const s=atob(str),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a}
+async function packState(){
+ const json=JSON.stringify({app:'tongmon',v:3,at:Date.now(),S});
+ try{const buf=await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();return 'HLBK1:'+b64(buf)}
+ catch(e){return 'HLBK0:'+b64(new TextEncoder().encode(json))}
+}
+async function unpackState(str){
+ str=String(str).trim();const m=str.match(/HLBK([01]):([A-Za-z0-9+/=\s]+)/);let json;
+ if(m){const bytes=unb64(m[2].replace(/\s/g,''));
+  json=m[1]==='1'?await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text():new TextDecoder().decode(bytes)}
+ else json=str;
+ const o=JSON.parse(json),st=o.S||o;if(!st||!st.menu||!st.tickets)throw new Error('bad');return st;
+}
+const bkName=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `saoluu-huonglan-${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}.txt`};
+async function saveFile(){
+ const txt=await packState(),name=bkName();
+ try{const dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;
+  if(dl){await dl.save({filename:name,data:txt});toast('Đã lưu file sao lưu. Gửi file này vào Zalo "Cloud của tôi"');return}}catch(e){}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+  toast('Đã lưu file vào thư mục Tải xuống. Gửi file vào Zalo "Cloud của tôi"')}catch(e){toast('Máy không cho lưu file. Hãy dùng nút Copy mã sao lưu')}
+}
+function restoreTo(st,why){snap();autoSnap('Trước khi khôi phục');S=st;S.bills=S.bills||[];S.adj=S.adj||{};S.seen=true;billTable=null;persist();close();applyZoom();render();toast(why,true)}
+function backupDlg(){
+ const L=snapList();
+ dlg(`<h3>Sao lưu dữ liệu</h3>
+ <p>Đang có ${S.tickets.length} phiếu, ${(S.bills||[]).length} hóa đơn (${money((S.bills||[]).reduce((x,b)=>x+b.total,0))}). Máy cũng tự lưu một bản trong máy mỗi 15 phút và trước khi kết thúc ca.</p>
+ <label>Cách 1: Lưu ra file (nên dùng)</label>
+ <div class="row"><button type="button" class="hot" id="bkFile">Lưu file sao lưu</button></div>
+ <p>File nằm trong thư mục Tải xuống. Mở Zalo, gửi file vào <b>Cloud của tôi</b> hoặc nhóm chủ quán.</p>
+ <label>Cách 2: Copy mã sao lưu, dán vào Zalo</label>
+ <div class="row"><button type="button" id="bkCopy">Copy mã sao lưu</button></div>
+ <label>Khôi phục</label>
+ <div class="row"><button type="button" id="bkPick">Chọn file sao lưu</button><button type="button" id="bkPaste">Dán mã sao lưu</button></div>
+ <input id="bkInput" type="file" accept=".txt,text/plain,application/json" hidden>
+ ${L.length?`<label>Bản tự lưu trong máy</label>${L.map((x,k)=>`<div class="ci"><span class="nm">${hm(x.t)} ${new Date(x.t).getDate()}/${new Date(x.t).getMonth()+1}<small>${esc(x.why)} · ${x.k} phiếu · ${x.b} hóa đơn · ${money(x.sum)}</small></span><button type="button" data-snap="${k}" style="width:auto;border-radius:12px;padding:0 12px;font-size:15px">Lấy lại</button></div>`).join('')}`:''}
+ <div class="row"><button type="button" data-x class="ghost">Đóng</button></div>`,'#bkFile');
+}
+setInterval(()=>{if(dirty){dirty=false;autoSnap('Tự động')}},15*60000);
+let S=load()||seed(),undo=[],cur={table:null,items:[]},filt=null,tab='in',cat=null,pick=null,curOpen=false;
+function snap(){undo.push(JSON.stringify(S));if(undo.length>40)undo.shift()}
+function commit(){persist();render()}
+function applyZoom(){const z=S.zoom||1;document.body.style.zoom=z;document.querySelectorAll('[data-z]').forEach(b=>b.classList.toggle('on',+b.dataset.z===z))}
+function guide(){dlg($('#guideT').innerHTML,'#gClose');$('#box').scrollTop=0;applyZoom()}
+
+const left=i=>i.q-i.d;
+const openT=()=>S.tickets.filter(t=>t.items.some(i=>left(i)>0)).sort((a,b)=>(!!b.urg-!!a.urg)||a.t-b.t);
+const isLate=t=>mins(t.t)>=S.late;
+const alertsList=()=>openT().filter(t=>isLate(t)&&(!t.lateAck||Date.now()-t.lateAck>=600000));
+const doneT=()=>S.tickets.filter(t=>!t.items.some(i=>left(i)>0)).sort((a,b)=>b.t-a.t);
+const tOpen=n=>S.tickets.filter(t=>t.table===n&&t.items.some(i=>left(i)>0));
+const busy=n=>tOpen(n).length>0;
+const label=i=>esc(i.n)+(i.v?` <em>· ${esc(i.v)}</em>`:'');
+const plain=i=>i.n+(i.v?' · '+i.v:'');
+
+function agg(fn,kitchenOnly){
+ const m=new Map(),order=S.menu.map(x=>x.id);
+ for(const t of openT())for(const i of t.items){if(kitchenOnly&&!i.k)continue;const q=fn(i);if(q<=0)continue;
+  const key=i.m+'|'+i.v,o=m.get(key)||{key,m:i.m,n:i.n,v:i.v,q:0,br:[],old:t.t,urg:false};if(t.urg)o.urg=true;
+  o.q+=q;o.br.push((t.urg?'GẤP ':'')+'B'+t.table+(q>1?'×'+q:'')+(i.w?' '+kg(i.w):''));o.old=Math.min(o.old,t.t);m.set(key,o)}
+ const ix=x=>{const k=order.indexOf(x.m);return k<0?9999:k};
+ return [...m.values()].sort((a,b)=>(b.urg-a.urg)||ix(a)-ix(b)||a.v.localeCompare(b.v));
+}
+const newAgg=()=>agg(i=>i.q-i.s,true);
+const missAgg=()=>agg(i=>Math.min(i.s,i.q)-i.d,true);
+const sum=a=>a.reduce((x,o)=>x+o.q,0);
+
+function totHtml(a,showLate){
+ if(!a.length)return '';
+ return '<ul class="tot">'+a.map(o=>{const w=mins(o.old),late=w>=S.late;
+  return `<li><span class="n">${o.urg?'<span class="tag red">GẤP</span> ':''}${label(o)}</span><span class="q">${o.q}</span><span class="br">${esc(o.br.join(', '))}${showLate?` · <span class="${late?'late':''}">chờ ${w} phút</span>`:''}</span></li>`}).join('')+'</ul>';
+}
+
+let AC=null,lastAlarm=0,lastN=0,wl=null;
+function ac(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
+function tone(f,at,dur,type,vol){const a=ac();if(!a)return;const t0=a.currentTime+at,o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t0);g.gain.linearRampToValueAtTime(vol||.2,t0+.015);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g);g.connect(a.destination);o.start(t0);o.stop(t0+dur+.05)}
+const SND={tap:()=>tone(1100,0,.06,'triangle',.12),
+ save:()=>{tone(784,0,.3,'sine',.25);tone(1047,.16,.45,'sine',.25)},
+ ra:()=>{tone(1319,0,.12,'sine',.2);tone(1760,.1,.3,'sine',.2)},
+ urg:()=>{for(let i=0;i<2;i++){tone(988,i*.3,.15,'square',.12);tone(740,i*.3+.15,.15,'square',.12)}},
+ alarm:()=>{for(let i=0;i<4;i++){tone(880,i*.4,.2,'square',.16);tone(660,i*.4+.2,.18,'square',.16)}}};
+function play(k){if(S.sound===false)return;try{SND[k]()}catch(e){}}
+async function keepAwake(){try{if(navigator.wakeLock&&!wl&&document.visibilityState==='visible'){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}}
+function renderAlert(){
+ const a=alertsList();
+ $('#alert').hidden=!a.length;
+ if(a.length)$('#alertT').textContent='CHỜ QUÁ LÂU: '+a.map(t=>`Bàn ${t.table} (${mins(t.t)} phút)`).join(', ');
+ if(a.length&&(a.length>lastN||Date.now()-lastAlarm>=60000)){play('alarm');lastAlarm=Date.now()}
+ lastN=a.length;
+}
+function pendTxt(ts,title){
+ const lines=[];for(const t of ts)for(const i of t.items){const r=left(i);if(r>0&&i.k)lines.push(`Bàn ${t.table}: ${plain(i)} x${r}${i.w?' '+kg(i.w):''}`)}
+ return title+' '+hm(Date.now())+'\n'+lines.join('\n');
+}
+const NUMW=['không','một','hai','ba','bốn','năm','sáu','bảy','tám','chín','mười'];
+const numw=n=>n<=10?NUMW[n]:String(n);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const HAS_TTS='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
+let viVoice=null;
+function pickVoice(){try{const vs=speechSynthesis.getVoices();viVoice=vs.find(v=>/^vi/i.test(v.lang)&&/google/i.test(v.name))||vs.find(v=>/^vi/i.test(v.lang))||null}catch(e){}}
+if(HAS_TTS){pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}}
+function say(text){return new Promise(res=>{if(!HAS_TTS){res();return}
+ try{const u=new SpeechSynthesisUtterance(text);u.lang='vi-VN';if(viVoice)u.voice=viVoice;u.rate=S.rate||0.85;u.volume=1;u.pitch=1;
+  let done=false;const fin=()=>{if(!done){done=true;clearTimeout(to);res()}};const to=setTimeout(fin,Math.max(4000,text.length*180));
+  u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)}catch(e){res()}})}
+function hush(){try{HAS_TTS&&speechSynthesis.cancel()}catch(e){}}
+let rq=[],rcur=null,rtok=0;
+const spokenName=x=>x.replace(/ · /g,', ').replace(/\(lẩu\)/g,'cho lẩu').replace(/\+/g,' và ');
+const kgSay=w=>String(w).replace('.',' phẩy ')+' ký';
+function rLines(t){return t.items.filter(i=>i.k&&i.q>i.s).map(i=>({n:i.n,v:i.v,q:i.q-i.s,w:i.w}))}
+function enqueue(id){if(rcur!==id&&!rq.includes(id))rq.push(id);if(rcur==null)nextRead();else showRead()}
+function nextRead(){hush();rtok++;rcur=rq.length?rq.shift():null;
+ if(rcur==null){$('#rd').hidden=true;return}
+ const t=S.tickets.find(x=>x.id===rcur);if(!t||!rLines(t).length){nextRead();return}
+ $('#rd').hidden=false;showRead();speakTicket()}
+function showRead(now){
+ const t=S.tickets.find(x=>x.id===rcur);if(!t)return;
+ $('#rdT').textContent='Bàn '+t.table;
+ $('#rdU').innerHTML=(t.urg?'<span class="rdu">GẤP</span> ':'')+(t.add?'<span class="rdu" style="background:var(--ink);color:var(--bg)">Gọi thêm</span>':'');
+ $('#rdL').innerHTML=rLines(t).map((l,k)=>`<li class="${now===k?'now':''}"><span>${esc(l.n)}${l.v?` <em>· ${esc(l.v)}</em>`:''}${l.w?` <em>· ${esc(kg(l.w))}</em>`:''}</span><b>${l.q}</b></li>`).join('')+(t.note?`<li class="nt">Ghi chú: ${esc(t.note)}</li>`:'');
+ $('#rdQ').textContent=rq.length?`Còn ${rq.length} phiếu chờ đọc`:'';
+}
+async function speakTicket(){
+ const my=++rtok,t=S.tickets.find(x=>x.id===rcur);if(!t)return;
+ const L=rLines(t),reps=S.reps||2,tb=t.table;
+ $('#rdH').classList.remove('done');$('#rdSt').textContent='Đang đọc to cho bếp';
+ $('#rdMsg').textContent=HAS_TTS?(viVoice?'':'Máy chưa có giọng tiếng Việt, có thể đọc sai. Xem cách cài trong Cài đặt.'):'Máy này không đọc được. Hãy đọc to theo chữ trên màn hình.';
+ hush();play('save');await sleep(900);
+ for(let r=0;r<reps;r++){
+  if(my!==rtok)return;
+  await say(r===0?`${t.urg?'Gấp, gấp! ':''}Bếp ơi, bàn ${tb}${t.add?' gọi thêm':''}.`:`Nhắc lại, bàn ${tb}.`);
+  for(let k=0;k<L.length;k++){if(my!==rtok)return;showRead(k);const l=L[k];
+   await say(`${spokenName(l.n)}${l.v?', '+l.v:''}. ${numw(l.q)} phần${l.w?', '+kgSay(l.w):''}.`)}
+  if(t.note&&my===rtok){showRead(-1);await say('Ghi chú: '+t.note+'.')}
+  if(my===rtok)await sleep(500);
+ }
+ if(my!==rtok)return;
+ await say(`Hết bàn ${tb}.`);
+ if(my!==rtok)return;
+ showRead(-1);$('#rdH').classList.add('done');$('#rdSt').textContent='Đã đọc xong. Chờ bếp hô "Rõ" rồi bấm nút xanh';
+}
+async function speakSeq(lines){hush();const my=++rtok;play('urg');await sleep(900);for(const l of lines){if(my!==rtok)return;await say(l)}}
+function urgLines(ts,head){const L=[];for(const t of ts)for(const i of t.items){const r=left(i);if(r>0&&i.k)L.push(`Bàn ${t.table}: ${spokenName(i.n)}${i.v?', '+i.v:''}, ${numw(r)} phần.`)}
+ return L.length?[head,...L,'Nhắc lại.',...L]:[head]}
+/* ===== Tính tiền ===== */
+const BANKS=[['970436','Vietcombank'],['970415','VietinBank'],['970418','BIDV'],['970405','Agribank'],['970407','Techcombank'],['970422','MB Bank'],['970416','ACB'],['970432','VPBank'],['970423','TPBank'],['970403','Sacombank'],['970441','VIB'],['970437','HDBank'],['970443','SHB'],['970426','MSB'],['970448','OCB'],['970440','SeABank']];
+const money=n=>Math.round(n||0).toLocaleString('vi-VN')+'đ';
+const r1k=n=>Math.round(n/1000)*1000;
+const isKg=i=>!!i.w||i.u==='kg'||(dish(i.m)||{}).u==='kg';
+function priceOf(i){if(i.p!=null)return i.p;const d=dish(i.m);if(!d)return null;if(d.vp&&d.vp[i.v]!=null)return d.vp[i.v];return d.bp!=null?d.bp:null}
+let billTable=null,payMode='cash',given=0,editRefs=null;
+function unpaid(){const m=new Map();for(const t of S.tickets)if(!t.paid&&t.items.some(i=>i.q>0)){const a=m.get(t.table)||[];a.push(t);m.set(t.table,a)}
+ return [...m.entries()].map(([table,ts])=>({table,ts:ts.sort((a,b)=>a.t-b.t)})).sort((a,b)=>a.ts[0].t-b.ts[0].t)}
+function billLines(ts){const m=new Map();
+ for(const t of ts)t.items.forEach((i,ix)=>{if(i.q<=0)return;const p=priceOf(i),kgi=isKg(i);
+  const key=kgi?`${t.id}:${ix}`:`${i.m}|${i.v}|${p}`;const o=m.get(key)||{key,n:i.n,v:i.v,q:0,p,kg:kgi,w:i.w,refs:[],left:0};
+  o.q+=i.q;o.left+=left(i);o.refs.push([t.id,ix]);m.set(key,o)});
+ const L=[...m.values()];
+ for(const o of L){o.miss=o.p==null||(o.kg&&!o.w);o.amt=o.miss?0:r1k(o.kg?o.p*o.w*o.q:o.p*o.q)}
+ return L}
+function billCalc(table,ts){
+ const L=billLines(ts),a=(S.adj||{})[table]||{},sub=L.reduce((x,o)=>x+o.amt,0);
+ const disc=a.dp?r1k(sub*a.dp/100):(a.d||0),sur=a.s||0;
+ let total=Math.max(0,sub-disc+sur),round=0;
+ if(a.r){round=total%10000;total-=round}
+ return {L,a,sub,disc,sur,round,total,miss:L.filter(o=>o.miss).length,left:L.reduce((x,o)=>x+o.left,0)}
+}
+const refItem=([id,ix])=>{const t=S.tickets.find(x=>x.id===id);return t&&t.items[ix]};
+function lineName(o){return o.n+(o.v?' · '+o.v:'')+(o.kg&&o.w?' · '+kg(o.w):'')}
+function crc16(s){let c=0xFFFF;for(let i=0;i<s.length;i++){c^=s.charCodeAt(i)<<8;for(let j=0;j<8;j++)c=(c&0x8000)?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF}return c.toString(16).toUpperCase().padStart(4,'0')}
+const tlv=(id,v)=>id+String(v.length).padStart(2,'0')+v;
+function vietqr(bin,acc,amount,info){
+ const mai=tlv('00','A000000727')+tlv('01',tlv('00',bin)+tlv('01',acc))+tlv('02','QRIBFTTA');
+ let s=tlv('00','01')+tlv('01','12')+tlv('38',mai)+tlv('53','704')+(amount?tlv('54',String(Math.round(amount))):'')+tlv('58','VN')+(info?tlv('62',tlv('08',info)):'')+'6304';
+ return s+crc16(s)}
+const ascii=s=>norm(s).replace(/[^a-z0-9 ]/gi,' ').replace(/\s+/g,' ').trim().toUpperCase().slice(0,25);
+function qrImg(text){try{if(typeof qrcode==='undefined')return '';const q=qrcode(0,'M');q.addData(text);q.make();return `<img class="qr" alt="Mã QR chuyển khoản" src="${q.createDataURL(6,2)}">`}catch(e){return ''}}
+function shop(){return S.shop||{name:'HẢI SẢN HƯƠNG LAN',phone:'0963598258',addr:'',bin:'',acc:'',holder:''}}
+function bankName(bin){const b=BANKS.find(x=>x[0]===bin);return b?b[1]:''}
+function billText(table,c,method){
+ const sh=shop(),d=new Date(),L=[];
+ L.push(sh.name);if(sh.phone)L.push('ĐT: '+sh.phone);if(sh.addr)L.push(sh.addr);
+ L.push(`HÓA ĐƠN BÀN ${table} · ${hm(d)} ${d.getDate()}/${d.getMonth()+1}`);L.push('------------------------');
+ for(const o of c.L)L.push(`${lineName(o)} x${o.q}: ${o.miss?'chưa có giá':money(o.amt)}`);
+ L.push('------------------------');L.push('Tạm tính: '+money(c.sub));
+ if(c.disc)L.push('Giảm giá: -'+money(c.disc));if(c.sur)L.push('Phụ thu'+(c.a.sn?' ('+c.a.sn+')':'')+': +'+money(c.sur));if(c.round)L.push('Bớt lẻ: -'+money(c.round));
+ L.push('TỔNG CỘNG: '+money(c.total));
+ if(method==='ck'&&sh.acc)L.push(`Chuyển khoản: ${bankName(sh.bin)} ${sh.acc}${sh.holder?' - '+sh.holder:''}`);
+ L.push('Cảm ơn quý khách, hẹn gặp lại!');
+ return L.join('\n')}
+function receiptHtml(table,c,ts){
+ const sh=shop(),d=new Date();
+ return `<div class="rc"><div class="rch"><b>${esc(sh.name)}</b>${sh.phone?`<span>ĐT: ${esc(sh.phone)}</span>`:''}${sh.addr?`<span>${esc(sh.addr)}</span>`:''}</div>
+ <div class="rcm"><b>HÓA ĐƠN · BÀN ${table}</b><span>Vào ${hm(ts[0].t)} · In ${hm(d)} ${d.getDate()}/${d.getMonth()+1}</span></div>
+ <table class="rct"><thead><tr><th>Món</th><th>SL</th><th>Thành tiền</th></tr></thead><tbody>${c.L.map(o=>`<tr data-e="${esc(o.key)}" tabindex="0" class="${o.miss?'miss':''}"><td>${esc(o.n)}${o.v?`<small>${esc(o.v)}</small>`:''}${o.kg?`<small>${o.w?esc(kg(o.w))+' × '+money(o.p||0)+'/kg':'Chưa cân, chạm để nhập'}</small>`:(o.p!=null?`<small>${money(o.p)}</small>`:'')}</td><td>${o.q}</td><td>${o.miss?'<em>Nhập giá</em>':money(o.amt)}</td></tr>`).join('')}</tbody></table>
+ <div class="rcs"><div><span>Tạm tính</span><span>${money(c.sub)}</span></div>${c.disc?`<div><span>Giảm giá${c.a.dp?' '+c.a.dp+'%':''}</span><span>-${money(c.disc)}</span></div>`:''}${c.sur?`<div><span>Phụ thu${c.a.sn?' ('+esc(c.a.sn)+')':''}</span><span>+${money(c.sur)}</span></div>`:''}${c.round?`<div><span>Bớt lẻ</span><span>-${money(c.round)}</span></div>`:''}
+ <div class="rtot"><span>TỔNG CỘNG</span><span>${money(c.total)}</span></div></div>
+ <p class="rcf">Cảm ơn quý khách, hẹn gặp lại!</p></div>`}
+function renderBill(){
+ const box=$('#ttBody'),U=unpaid();
+ if(billTable!=null&&!U.some(u=>u.table===billTable))billTable=null;
+ $('#ttBack').hidden=billTable==null;
+ if(billTable==null){
+  $('#ttTitle').textContent='Tính tiền';
+  const cards=U.map(u=>{const c=billCalc(u.table,u.ts);
+   return `<button type="button" class="bt2" data-b="${u.table}"><span class="btn">Bàn ${u.table}</span><span class="bti">${u.ts.length} phiếu · vào ${hm(u.ts[0].t)}<br>${c.left?`<em>Còn ${c.left} món chưa ra</em>`:'Đã ra đủ món'}${c.miss?` · <em>${c.miss} món chưa có giá</em>`:''}</span><b>${money(c.total)}</b></button>`}).join('');
+  const B=S.bills||[],tot=B.reduce((x,b)=>x+b.total,0),cash=B.filter(b=>b.method==='cash').reduce((x,b)=>x+b.total,0),ck=tot-cash,disc=B.reduce((x,b)=>x+b.disc+b.round,0);
+  const top=new Map();for(const b of B)for(const l of b.lines){const k=l.n;top.set(k,(top.get(k)||0)+l.amt)}
+  const tl=[...top.entries()].sort((a,b)=>b[1]-a[1]).slice(0,5),mx=tl.length?tl[0][1]:1;
+  box.innerHTML=`<p class="lbl">Chạm vào bàn khách muốn thanh toán</p>${cards||'<div class="empty">Chưa có bàn nào cần tính tiền.</div>'}
+  <div class="card rep"><div class="ph"><h3>Báo cáo ca</h3><small>${B.length} hóa đơn</small></div>
+   <div class="kp"><div><span>Doanh thu</span><b>${money(tot)}</b></div><div><span>Tiền mặt</span><b>${money(cash)}</b></div><div><span>Chuyển khoản</span><b>${money(ck)}</b></div><div><span>Đã giảm</span><b>${money(disc)}</b></div></div>
+   ${tl.length?`<div class="lbl">Món mang về nhiều tiền nhất</div>${tl.map(([n,v])=>`<div class="bar"><span>${esc(n)}</span><i style="width:${Math.max(4,v/mx*100)}%"></i><b>${money(v)}</b></div>`).join('')}`:''}
+   <div class="row"><button type="button" id="repCopy"${B.length?'':' disabled'}>Copy báo cáo gửi chủ quán</button><button type="button" id="bkOpen2">Sao lưu dữ liệu</button></div>
+   ${B.length?`<details><summary>Xem ${B.length} hóa đơn đã thu</summary>${B.slice().reverse().map(b=>`<div class="dl">HĐ ${b.id} · Bàn ${b.table} · ${hm(b.t)} · ${b.method==='cash'?'Tiền mặt':'Chuyển khoản'} · <b>${money(b.total)}</b></div>`).join('')}</details>`:''}
+  </div>`;
+  return}
+ const u=U.find(x=>x.table===billTable),c=billCalc(billTable,u.ts),sh=shop();
+ $('#ttTitle').textContent='Bàn '+billTable;
+ const ch=given-c.total,qs=[...new Set([c.total,Math.ceil(c.total/50000)*50000,Math.ceil(c.total/100000)*100000,Math.ceil(c.total/500000)*500000,Math.ceil(c.total/1000000)*1000000])].filter(x=>x>0).slice(0,5);
+ const info=ascii(`Ban ${billTable} HD ${(S.billSeq||0)+1}`);
+ box.innerHTML=`${c.left?`<div class="warnb">Bàn này còn <b>${c.left} món chưa ra</b>. Hỏi khách còn lấy không. Khách không lấy nữa thì chạm vào món đó, bấm <b>Bớt 1 phần</b>.</div>`:''}
+ ${c.miss?`<div class="warnb red">Có <b>${c.miss} món chưa có giá hoặc chưa cân</b> (dòng màu đỏ). Chạm vào dòng đó để nhập.</div>`:''}
+ <p class="lbl">Chạm vào một món để sửa giá, số cân hoặc bớt món</p>
+ <div class="paper rcw">${receiptHtml(billTable,c,u.ts)}</div>
+ <div class="lbl">Giảm giá, phụ thu</div>
+ <div class="chips wr"><button type="button" data-ad="dp5" class="${c.a.dp===5?'on':''}">Giảm 5%</button><button type="button" data-ad="dp10" class="${c.a.dp===10?'on':''}">Giảm 10%</button><button type="button" data-ad="r" class="${c.a.r?'on':''}">Bớt lẻ</button><button type="button" id="adjMore">Nhập số khác…</button>${c.a.dp||c.a.d||c.a.s||c.a.r?'<button type="button" data-ad="clear">Bỏ giảm, phụ thu</button>':''}</div>
+ <div class="big2"><span>Khách phải trả</span><b>${money(c.total)}</b></div>
+ <div class="seg"><button type="button" data-pm="cash" class="${payMode==='cash'?'on':''}">Tiền mặt</button><button type="button" data-pm="ck" class="${payMode==='ck'?'on':''}">Chuyển khoản</button></div>
+ ${payMode==='cash'?`<div class="card"><label class="lbl" for="given">Khách đưa (đồng)</label><input id="given" type="text" inputmode="numeric" value="${given?given.toLocaleString('vi-VN'):''}" placeholder="Gõ số tiền khách đưa">
+  <div class="chips wr">${qs.map(x=>`<button type="button" data-gv="${x}">${money(x)}</button>`).join('')}</div>
+  <div class="chg ${given&&ch<0?'neg':''}"><span>${given?(ch>=0?'Tiền thối lại cho khách':'Khách còn thiếu'):'Tiền thối lại'}</span><b>${given?money(Math.abs(ch)):'—'}</b></div></div>`
+ :`<div class="card qrbox">${sh.acc&&sh.bin?`${qrImg(vietqr(sh.bin,sh.acc.replace(/\s/g,''),c.total,info))||'<p class="empty">Không tạo được mã QR, khách chuyển theo số tài khoản bên dưới.</p>'}<div class="qri"><b>${money(c.total)}</b><span>${esc(bankName(sh.bin))} · ${esc(sh.acc)}</span><span>${esc(sh.holder||'')}</span><span>Nội dung: ${esc(info)}</span></div><p class="hint">Khách quét bằng app ngân hàng, số tiền đã điền sẵn. Chỉ bấm Đã thu tiền khi thấy tiền về tài khoản.</p>`:`<p class="empty">Chưa cài tài khoản ngân hàng. Vào <b>Cài đặt</b> → mục Thanh toán để nhập ngân hàng và số tài khoản, máy sẽ tự tạo mã QR có sẵn số tiền.</p>`}</div>`}
+ <div class="row"><button type="button" id="billCopy">Copy hóa đơn</button><button type="button" id="billPrint">In hóa đơn</button></div>
+ <div class="row"><button type="button" id="billPay" class="okb big3"${c.miss?' disabled':''}>Đã thu tiền xong</button></div>`;
+}
+function editLine(key){
+ const u=unpaid().find(x=>x.table===billTable);if(!u)return;const o=billLines(u.ts).find(x=>x.key===key);if(!o)return;editRefs=o.refs;
+ dlg(`<h3>${esc(o.n)}${o.v?' · '+esc(o.v):''}</h3><p>Đã gọi ${o.q} phần${o.left?`, còn ${o.left} phần chưa ra`:''}.</p>
+ <label for="eP">Giá bán (nghìn đồng${o.kg?' cho 1 ký':' cho 1 phần'})</label><input id="eP" type="number" inputmode="decimal" min="0" value="${o.p!=null?o.p/1000:''}" placeholder="Ví dụ ${o.kg?'850':'210'}">
+ ${o.kg?`<label for="eW">Cân nặng (ký)</label><input id="eW" type="number" inputmode="decimal" step="0.1" min="0" value="${o.w||''}" placeholder="Ví dụ 1,2"><div class="chips wr">${[0.3,0.5,0.8,1,1.2,1.5,2].map(w=>`<button type="button" data-w="${w}">${kg(w)}</button>`).join('')}</div>`:''}
+ <div class="row"><button type="button" id="eMinus" class="urgb">${o.kg?'Hủy món này':'Bớt 1 phần'}</button>${o.kg?'':'<button type="button" id="ePlus">Thêm 1 phần</button>'}</div>
+ <div class="row"><button type="button" data-x class="ghost">Hủy</button><button type="button" class="hot" id="eSave">Lưu</button></div>`,'#eP');
+}
+function adjDialog(){
+ const a=(S.adj||{})[billTable]||{};
+ dlg(`<h3>Giảm giá, phụ thu</h3>
+ <label for="aD">Giảm bao nhiêu (nghìn đồng)</label><input id="aD" type="number" inputmode="numeric" min="0" value="${a.d?a.d/1000:''}" placeholder="Ví dụ 50">
+ <label for="aP">Hoặc giảm theo phần trăm (%)</label><input id="aP" type="number" inputmode="numeric" min="0" max="100" value="${a.dp||''}" placeholder="Ví dụ 10">
+ <label for="aS">Phụ thu (nghìn đồng)</label><input id="aS" type="number" inputmode="numeric" min="0" value="${a.s?a.s/1000:''}" placeholder="Ví dụ 200">
+ <label for="aN">Lý do phụ thu</label><input id="aN" type="text" value="${esc(a.sn||'')}" placeholder="Ví dụ: mang đồ bên ngoài vào">
+ <div class="row"><button type="button" data-x class="ghost">Hủy</button><button type="button" class="hot" id="aOk">Lưu</button></div>`,'#aD');
+}
+function repText(){
+ const B=S.bills||[],tot=B.reduce((x,b)=>x+b.total,0),cash=B.filter(b=>b.method==='cash').reduce((x,b)=>x+b.total,0),d=new Date();
+ const top=new Map();for(const b of B)for(const l of b.lines){top.set(l.n,(top.get(l.n)||0)+l.amt)}
+ return [`BÁO CÁO CA · ${hm(d)} ${d.getDate()}/${d.getMonth()+1}`,`Số hóa đơn: ${B.length}`,`Doanh thu: ${money(tot)}`,`- Tiền mặt: ${money(cash)}`,`- Chuyển khoản: ${money(tot-cash)}`,`Đã giảm giá: ${money(B.reduce((x,b)=>x+b.disc+b.round,0))}`,`Phụ thu: ${money(B.reduce((x,b)=>x+b.sur,0))}`,`Bàn chưa thanh toán: ${unpaid().length}`,'Món mang về nhiều tiền nhất:',...[...top.entries()].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([n,v],k)=>`${k+1}. ${n}: ${money(v)}`)].join('\n')}
+function billClick(b){
+ const D=b.dataset;
+ if(D.b){billTable=+D.b;payMode='cash';given=0;render();scrollTo({top:0});return true}
+ if(D.e){editLine(D.e);return true}
+ if(D.pm){payMode=D.pm;render();return true}
+ if(D.gv){given=+D.gv;render();return true}
+ if(D.ad){snap();S.adj=S.adj||{};const a=S.adj[billTable]=S.adj[billTable]||{};
+  if(D.ad==='clear')delete S.adj[billTable];else if(D.ad==='r')a.r=!a.r;else{const v=+D.ad.slice(2);a.dp=a.dp===v?0:v;a.d=0}
+  commit();return true}
+ switch(b.id){
+  case 'ttBack':billTable=null;render();scrollTo({top:0});return true;
+  case 'adjMore':adjDialog();return true;
+  case 'aOk':{snap();S.adj=S.adj||{};const a=S.adj[billTable]=S.adj[billTable]||{};
+   a.d=Math.max(0,(parseFloat($('#aD').value)||0)*1000);a.dp=Math.min(100,Math.max(0,parseFloat($('#aP').value)||0));if(a.dp)a.d=0;
+   a.s=Math.max(0,(parseFloat($('#aS').value)||0)*1000);a.sn=$('#aN').value.trim();close();commit();return true}
+  case 'eSave':{if(!editRefs)return true;snap();const pv=$('#eP').value.trim(),w=$('#eW')?parseFloat($('#eW').value.replace(',','.'))||null:undefined;
+   for(const r of editRefs){const i=refItem(r);if(!i)continue;if(pv!=='')i.p=Math.round(parseFloat(pv.replace(',','.'))*1000);if(w!==undefined)i.w=w}
+   close();commit();toast('Đã sửa',true);return true}
+  case 'eMinus':{if(!editRefs)return true;snap();const its=editRefs.map(refItem).filter(i=>i&&i.q>0);const i=its.find(x=>left(x)>0)||its[its.length-1];
+   if(i){i.q--;i.s=Math.min(i.s,i.q);i.d=Math.min(i.d,i.q)}close();commit();toast('Đã bớt 1 phần',true);return true}
+  case 'ePlus':{if(!editRefs)return true;snap();const i=refItem(editRefs[editRefs.length-1]);if(i)i.q++;close();commit();toast(i&&i.k?'Đã thêm 1 phần. Nhớ báo bếp':'Đã thêm 1 phần',true);return true}
+  case 'billCopy':{const u=unpaid().find(x=>x.table===billTable);if(u)copy(billText(billTable,billCalc(billTable,u.ts),payMode),null,'Đã copy hóa đơn. Dán vào Zalo gửi khách');return true}
+  case 'billPrint':{const u=unpaid().find(x=>x.table===billTable);if(!u)return true;$('#printArea').innerHTML=receiptHtml(billTable,billCalc(billTable,u.ts),u.ts);
+   try{window.print()}catch(e){}toast('Nếu không hiện hộp in: mở bằng Chrome trên máy có kết nối máy in');return true}
+  case 'billPay':{const u=unpaid().find(x=>x.table===billTable);if(!u)return true;const c=billCalc(billTable,u.ts);
+   dlg(`<h3>Thu ${money(c.total)}?</h3><p>Bàn ${billTable} · ${payMode==='cash'?'Tiền mặt'+(given?`, khách đưa ${money(given)}, thối ${money(Math.max(0,given-c.total))}`:''):'Chuyển khoản (đã thấy tiền về tài khoản)'}</p>${c.left?`<p style="color:var(--red);font-weight:700">Còn ${c.left} món chưa ra vẫn được tính tiền.</p>`:''}<div class="row"><button type="button" data-x class="ghost">Chưa</button><button type="button" class="okb" id="payOk">Đúng, đã thu</button></div>`,'#payOk');return true}
+  case 'payOk':{const u=unpaid().find(x=>x.table===billTable);if(!u){close();return true}snap();const c=billCalc(billTable,u.ts);
+   S.billSeq=(S.billSeq||0)+1;S.bills=S.bills||[];
+   S.bills.push({id:S.billSeq,table:billTable,t:Date.now(),tin:u.ts[0].t,method:payMode,given,sub:c.sub,disc:c.disc,sur:c.sur,round:c.round,total:c.total,lines:c.L.map(o=>({n:o.n,v:o.v,q:o.q,w:o.w,p:o.p,amt:o.amt}))});
+   u.ts.forEach(t=>t.paid=S.billSeq);if(S.adj)delete S.adj[billTable];const tb=billTable;billTable=null;given=0;close();play('save');commit();toast(`Bàn ${tb}: đã thu ${money(c.total)}`,true);scrollTo({top:0});return true}
+  case 'repCopy':copy(repText(),null,'Đã copy báo cáo. Dán vào Zalo gửi chủ quán');return true;
+ }
+ return false;
+}
+
+function render(){
+ const na=newAgg(),ma=missAgg(),ot=openT(),pend=agg(i=>left(i),false),nn=sum(na);
+ $('#banner').hidden=!S.sample;
+ $('#stats').innerHTML=`<span class="pill${nn?' alert':''}">Chưa báo <b>${nn}</b></span><span class="pill">Chờ thu <b>${unpaid().length}</b></span><span class="pill">Bếp nợ <b>${sum(ma)}</b></span><span class="pill">Bàn chờ <b>${new Set(ot.map(t=>t.table)).size}</b></span>`;
+ $('#undo').disabled=!undo.length;
+ document.querySelectorAll('#tabs button').forEach(b=>{const k=b.dataset.tab;b.classList.toggle('on',k===tab);
+  const n=k==='bao'?nn:k==='ra'?ot.length:k==='tt'?unpaid().length:0;const ex=b.querySelector('i');if(ex)ex.remove();if(n)b.insertAdjacentHTML('beforeend',`<i>${n}</i>`)});
+ document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id==='p-'+tab));
+ document.querySelector('main').classList.toggle('ttm',tab==='tt');
+ renderBill();
+ // nhập phiếu
+ $('#tables').innerHTML=Array.from({length:S.tables},(_,i)=>i+1).map(n=>{const o=tOpen(n),w=o.length?mins(Math.min(...o.map(t=>t.t))):0;
+  return `<button type="button" class="tb${cur.table===n?' on':''}${o.length?' busy':''}${o.length&&w>=S.late?' late':''}${cur.table!==n&&o.some(t=>t.urg)?' urg':''}" data-t="${n}" aria-label="Bàn ${n}">${n}${o.length?`<small>${o.some(t=>t.urg)?'GẤP':w+"'"}</small>`:''}</button>`}).join('');
+ $('#inHint').textContent=cur.table?'Đang nhập cho bàn '+cur.table:'Bắt đầu bằng việc chạm số bàn';
+ const cats=[...new Set(S.menu.map(d=>d.cat))];if(!cats.includes(cat))cat=cats[0];
+ const qv=$('#q').value.trim(),q=norm(qv);$('#qx').hidden=!qv;
+ $('#cats').innerHTML=q?'':cats.map(c=>`<button type="button" data-c="${esc(c)}" class="${c===cat?'on':''}">${esc(c)}</button>`).join('');
+ const inCur=id=>cur.items.filter(i=>i.m===id).reduce((a,i)=>a+i.q,0);
+ const ds=S.menu.filter(d=>q?norm(d.name+' '+d.cat).includes(q):d.cat===cat);
+ $('#dishes').innerHTML=ds.length?ds.map(d=>{const c=inCur(d.id);return `<button type="button" class="dh${c?' in':''}" data-d="${d.id}"${d.off?' disabled':''}>${esc(d.name)}<small>${d.off?'Tạm ngừng':(d.vs.length>1?d.vs.length+' cách làm':(d.vs[0]||'1 chạm là thêm'))+(d.u?' · theo kg':'')}</small>${c?`<b>${c}</b>`:''}</button>`}).join(''):'<div class="empty">Không thấy món nào. Thử gõ ngắn hơn.</div>';
+ const cq=cur.items.reduce((a,i)=>a+i.q,0);
+ $('#cur').hidden=tab!=='in'&&innerWidth<1100;
+ $('#cur').classList.toggle('open',curOpen&&cur.items.length>0);
+ $('#curT').setAttribute('aria-expanded',String(curOpen));
+ $('#curH').textContent=cur.table?`Bàn ${cur.table}${busy(cur.table)?' · gọi thêm':''}`:'Chưa chọn bàn';
+ $('#curS').textContent=cq?`${cq} món · chạm để ${curOpen?'thu gọn':'xem, sửa'}`:'Chưa có món';
+ $('#curList').innerHTML=cur.items.map((i,k)=>`<div class="ci"><span class="nm">${esc(i.n)}<small>${esc([i.v,kg(i.w)].filter(Boolean).join(' · '))||'&nbsp;'}</small></span><button type="button" data-cm="${k}" aria-label="Bớt">−</button><b>${i.q}</b><button type="button" data-cp="${k}" aria-label="Thêm"${i.u?' disabled':''}>+</button></div>`).join('');
+ $('#save').disabled=!cur.table||!cq;
+ $('#urgT').classList.toggle('on',!!cur.urg);$('#urgT').textContent=cur.urg?'Phiếu gấp: ĐANG BẬT':'Phiếu gấp';
+ if(cur.urg)$('#curH').textContent+=' · GẤP';
+ $('#save').textContent=!cur.table&&cq?'Chọn bàn':'Lưu phiếu';
+ // báo bếp
+ $('#nowT').textContent=hm(Date.now());
+ const nt=ot.filter(t=>t.items.some(i=>i.k&&i.q>i.s));
+ if(na.length){
+  const notes=nt.filter(t=>t.note).map(t=>`B${t.table}: ${esc(t.note)}`);
+  $('#newTot').innerHTML=`<div class="total"><b>${nn}</b><span>món mới · ${new Set(nt.map(t=>t.table)).size} bàn</span></div>`+totHtml(na,false)+(notes.length?`<div class="notes">Ghi chú: ${notes.join(' · ')}</div>`:'');
+ }else $('#newTot').innerHTML='<div class="empty">Chưa có món mới.<br>Lưu phiếu xong, món sẽ tự cộng vào đây.</div>';
+ $('#lastRep').textContent=S.last?'Lần báo trước '+hm(S.last):'';
+ $('#copy').disabled=$('#rep').disabled=!na.length;
+ $('#missTot').innerHTML=totHtml(ma,true)||'<div class="empty">Bếp không nợ món nào.</div>';
+ $('#copyMiss').disabled=!ma.length;
+ // ra món
+ if(filt&&!pend.some(o=>o.key===filt))filt=null;
+ $('#chips').innerHTML=pend.length?`<button type="button" data-f="" class="${filt?'':'on'}">Tất cả</button>`+pend.map(o=>`<button type="button" data-f="${esc(o.key)}" class="${filt===o.key?'on':''}">${esc(plain(o))}<b>${o.q}</b></button>`).join(''):'';
+ const hit=i=>!filt||(i.m+'|'+i.v)===filt;
+ const list=filt?ot.filter(t=>t.items.some(i=>hit(i)&&left(i)>0)):ot;
+ $('#tickets').innerHTML=list.length?list.map(t=>{const w=mins(t.t),cls=(w>=S.late?' late':w>=S.late*0.6?' warn':'')+(t.urg?' urg':'');
+  return `<div class="tk${cls}"><div class="tkh"><span class="t">Bàn ${t.table}<small>Phiếu #${t.id} · vào ${hm(t.t)}${t.add?' · gọi thêm':''}</small></span>${t.urg?'<span class="tag red">GẤP</span>':''}<span class="wait">${w} phút</span>${filt?'':`<div class="acts"><button type="button" class="urgb gb" data-g="${t.id}">Khách giục</button><button type="button" class="allb" data-all="${t.id}">Ra hết cả bàn</button></div>`}</div>`+
+  t.items.map((i,ix)=>{if(!hit(i))return '';const r=left(i);
+   return `<div class="it${r?'':' done'}"><span class="nm">${label(i)} ${!i.k?'<span class="tag">Quầy</span>':i.s<i.q&&r?'<span class="tag new">chưa báo</span>':''}<small>Gọi ${i.q}${i.w?' · '+kg(i.w):''} · đã ra ${i.d}</small></span>${r?`<span class="rq">còn ${r}</span><button type="button" class="okb" data-r="${t.id}:${ix}:1">Ra 1</button>${r>1?`<button type="button" data-r="${t.id}:${ix}:${r}">Ra ${r}</button>`:''}`:'<span class="rq">xong</span>'}</div>`}).join('')+
+  (t.note?`<div class="tkn">Ghi chú: ${esc(t.note)}</div>`:'')+'</div>'}).join(''):'<div class="empty">Không có bàn nào đang chờ món.</div>';
+ const dt=doneT();
+ $('#doneBox').hidden=!dt.length;
+ $('#doneSum').textContent=`Phiếu đã ra đủ trong ca: ${dt.length}`;
+ renderAlert();
+ $('#doneList').innerHTML=dt.slice(0,50).map(t=>`<div class="dl">#${t.id} · Bàn ${t.table} · ${hm(t.t)} · ${esc(t.items.map(i=>plain(i)+' ×'+i.q).join(', '))}</div>`).join('');
+}
+
+let tt;
+function toast(m,canUndo){$('#toastT').textContent=m;$('#toastU').hidden=!canUndo;const e=$('#toast');e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),canUndo?4000:2000)}
+function dlg(html,focus){$('#box').innerHTML=html;$('#dlg').hidden=false;const f=$('#box').querySelector(focus||'button');f&&f.focus({preventScroll:true})}
+function close(){$('#dlg').hidden=true;pick=null}
+
+function addCur(d,v,w){
+ const ex=!d.u&&cur.items.find(i=>i.m===d.id&&i.v===v);
+ if(ex)ex.q++;else cur.items.push({m:d.id,n:d.name,v,q:1,w:w||null,u:d.u,k:!d.bar,p:d.vp&&d.vp[v]!=null?d.vp[v]:(d.bp!=null?d.bp:null)});
+ play('tap');buzz();toast(`+1 ${d.name}${v?' · '+v:''}${w?' '+kg(w):''}`);render();
+}
+function openPick(d){
+ pick=d;
+ const ws=[0.3,0.5,0.8,1,1.2,1.5,2];
+ dlg(`<h3>${esc(d.name)}</h3>${d.u?`<label for="pw">Cân nặng (kg), để trống nếu chưa cân</label><input id="pw" type="number" inputmode="decimal" step="0.1" min="0" placeholder="Ví dụ 1,2"><div class="chips">${ws.map(w=>`<button type="button" data-w="${w}">${kg(w)}</button>`).join('')}</div>`:''}
+ ${d.vs.length?'<label>Cách làm: chạm là thêm vào phiếu</label>':''}
+ <div class="vg">${(d.vs.length?d.vs:['Thêm vào phiếu']).map((v,k)=>`<button type="button" class="hot" data-pv="${k}">${esc(v)}</button>`).join('')}</div>
+ <div class="row"><button type="button" data-x class="ghost">Đóng</button></div>`,'.vg button');
+}
+
+function txt(a,title){return title+' '+hm(Date.now())+'\n'+a.map(o=>`${o.urg?'[GẤP] ':''}${plain(o)}: ${o.q}  (${o.br.join(', ')})`).join('\n')+`\nTỔNG: ${sum(a)} món`}
+async function copy(s,after,msg){
+ try{await navigator.clipboard.writeText(s);after&&after();toast(msg?msg:after?'Đã copy. Mở Zalo bếp, giữ tay vào ô chat, chọn Dán':'Đã copy. Mở Zalo bếp và Dán',!!after)}
+ catch(e){after&&after();dlg(`<h3>Copy thủ công</h3><p>Máy không cho copy tự động. Giữ ngón tay vào ô dưới, chọn tất cả rồi copy.</p><textarea id="cpy" readonly>${esc(s)}</textarea><div class="row"><button type="button" data-x class="hot">Xong</button></div>`,'#cpy');const t=$('#cpy');t&&t.select()}
+}
+function markReported(){snap();for(const t of S.tickets)for(const i of t.items)i.s=i.q;S.last=Date.now();commit()}
+
+function saveTicket(){
+ const items=cur.items.filter(i=>i.q>0);if(!cur.table||!items.length)return;
+ snap();const add=busy(cur.table);S.seq++;
+ S.tickets.push({id:S.seq,table:cur.table,t:Date.now(),add,urg:cur.urg?Date.now():0,note:$('#note').value.trim(),items:items.map(i=>({p:i.p,u:i.u,m:i.m,n:i.n,v:i.v,q:i.q,w:i.w,k:i.k,s:0,d:0}))});
+ const tb=cur.table;cur={table:null,items:[],urg:false};curOpen=false;$('#note').value='';$('#q').value='';
+ buzz();commit();toast(`Đã lưu phiếu #${S.seq} · Bàn ${tb}`,true);scrollTo({top:0});
+ if(S.autoRead!==false&&S.tickets[S.tickets.length-1].items.some(i=>i.k))enqueue(S.seq);else play('save');
+}
+
+function settings(){
+ dlg(`<h3>Cài đặt</h3>
+ <label for="sTab">Số bàn</label><input id="sTab" type="number" min="1" max="80" value="${S.tables}">
+ <label for="sLate">Báo đỏ khi bàn chờ quá (phút)</label><input id="sLate" type="number" min="3" max="90" value="${S.late}">
+ <label>Âm thanh</label><div class="zs row"><button type="button" data-snd="1" class="${S.sound!==false?'on':''}">Bật</button><button type="button" data-snd="0" class="${S.sound===false?'on':''}">Tắt</button><button type="button" id="sTest">Nghe thử chuông</button></div>
+ <label>Đọc to cho bếp khi lưu phiếu</label><div class="zs row"><button type="button" data-ar="1" class="${S.autoRead!==false?'on':''}">Tự đọc</button><button type="button" data-ar="0" class="${S.autoRead===false?'on':''}">Không đọc</button><button type="button" id="vTest">Nghe thử giọng</button></div>
+ <label>Tốc độ đọc và số lần đọc</label><div class="zs row"><button type="button" data-rt="0.7" class="${(S.rate||0.85)===0.7?'on':''}">Chậm</button><button type="button" data-rt="0.85" class="${(S.rate||0.85)===0.85?'on':''}">Vừa</button><button type="button" data-rt="1" class="${S.rate===1?'on':''}">Nhanh</button></div>
+ <div class="zs row"><button type="button" data-rp="1" class="${S.reps===1?'on':''}">Đọc 1 lần</button><button type="button" data-rp="2" class="${(S.reps||2)===2?'on':''}">Đọc 2 lần</button><button type="button" data-rp="3" class="${S.reps===3?'on':''}">Đọc 3 lần</button></div>
+ <p>${HAS_TTS?(viVoice?'Giọng đọc: '+esc(viVoice.name):'Máy chưa có giọng tiếng Việt. Android: Cài đặt → Ngôn ngữ → Chuyển văn bản thành giọng nói → Google → cài Tiếng Việt.'):'Trình duyệt này không đọc được. Hãy mở bằng Chrome.'}</p>
+ <label>Thông tin trên hóa đơn</label><input id="shN" type="text" value="${esc(shop().name)}" placeholder="Tên quán"><input id="shP" type="text" inputmode="tel" value="${esc(shop().phone)}" placeholder="Số điện thoại" style="margin-top:6px"><input id="shA" type="text" value="${esc(shop().addr)}" placeholder="Địa chỉ (không bắt buộc)" style="margin-top:6px">
+ <label for="shB">Thanh toán chuyển khoản (để tạo mã QR có sẵn số tiền)</label><select id="shB" style="width:100%;padding:10px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);font-size:17px;min-height:48px"><option value="">Chọn ngân hàng</option>${BANKS.map(([b,n])=>`<option value="${b}"${shop().bin===b?' selected':''}>${n}</option>`).join('')}</select>
+ <input id="shC" type="text" inputmode="numeric" value="${esc(shop().acc)}" placeholder="Số tài khoản" style="margin-top:6px"><input id="shH" type="text" value="${esc(shop().holder)}" placeholder="Tên chủ tài khoản (viết hoa không dấu)" style="margin-top:6px">
+ <p>Nhập xong, bấm Lưu cài đặt rồi thử quét mã QR bằng app ngân hàng của mình trước khi dùng cho khách.</p>
+ <label>Cỡ chữ</label><div class="zs row"><button type="button" data-z="1">Vừa</button><button type="button" data-z="1.15">To</button><button type="button" data-z="1.3">Rất to</button></div>
+ <label for="sMenu">Menu và giá (nghìn đồng)</label><p>Dòng có # là nhóm món. Mỗi dòng một món: Tên món | Hấp 210, Bơ tỏi 230 | kg. Món không có cách làm thì ghi: Tên món | 70. Món tính theo ký thì giá là giá 1 ký. Không ghi giá là món theo thời giá, nhập giá lúc tính tiền. Thêm (tạm ngừng) sau tên để khóa món. Nhóm có (quầy) thì không tính vào báo bếp.</p><textarea id="sMenu">${esc(menuTxt())}</textarea>
+ <div class="row"><button type="button" data-x class="ghost">Hủy</button><button type="button" class="hot" id="sOk">Lưu cài đặt</button></div>
+ <div class="row"><button type="button" id="sReset" class="ghost">Khôi phục menu gốc</button><button type="button" id="sDemo" class="ghost">Nạp phiếu mẫu để tập</button></div>
+ <div class="row"><button type="button" id="bkOpen">Sao lưu, khôi phục dữ liệu</button></div>
+ <button type="button" class="danger" id="sEnd">Kết thúc ca: xóa toàn bộ phiếu</button>`,'#sTab');applyZoom();
+}
+function saveSettings(){
+ const r=parseMenu($('#sMenu').value,S.menu,S.nextId);
+ if(!r.menu.length){toast('Cần ít nhất 1 món');return}
+ snap();S.menu=r.menu;S.nextId=r.next;
+ S.tables=Math.min(80,Math.max(1,parseInt($('#sTab').value)||15));
+ S.late=Math.min(90,Math.max(3,parseInt($('#sLate').value)||15));
+ S.shop={name:$('#shN').value.trim()||'HẢI SẢN HƯƠNG LAN',phone:$('#shP').value.trim(),addr:$('#shA').value.trim(),bin:$('#shB').value,acc:$('#shC').value.replace(/\s/g,''),holder:$('#shH').value.trim()};
+ if(cur.table>S.tables)cur.table=null;
+ close();commit();toast('Đã lưu cài đặt',true);
+}
+function doUndo(){if(!undo.length)return;S=JSON.parse(undo.pop());commit();toast('Đã hoàn tác')}
+
+document.addEventListener('click',e=>{
+ const tr=e.target.closest('tr[data-e]');if(tr&&!e.target.closest('#printArea')){editLine(tr.dataset.e);return}
+ const b=e.target.closest('button');if(!b||b.disabled)return;
+ const D=b.dataset;
+ if(D.tab){tab=D.tab;if(tab!=='tt')billTable=null;render();scrollTo({top:0});return}
+ if(billClick(b))return;
+ if(D.t){const n=+D.t;cur.table=cur.table===n?null:n;buzz();render();return}
+ if(D.c){cat=D.c;render();b.scrollIntoView({block:'nearest',inline:'center'});return}
+ if(D.d){const d=dish(+D.d);if(!d)return;if(d.vs.length<=1&&!d.u)addCur(d,d.vs[0]||'');else openPick(d);return}
+ if(D.w){($('#pw')||$('#eW')).value=D.w;document.querySelectorAll('[data-w]').forEach(x=>x.classList.toggle('on',x===b));return}
+ if(D.pv!==undefined&&pick){const d=pick,w=d.u?parseFloat(($('#pw').value||'').replace(',','.'))||null:null;close();addCur(d,d.vs[+D.pv]||'',w);return}
+ if(D.cp){cur.items[+D.cp].q++;render();return}
+ if(D.cm){const k=+D.cm;cur.items[k].q--;if(cur.items[k].q<=0)cur.items.splice(k,1);render();return}
+ if(D.f!==undefined){filt=D.f||null;render();return}
+ if(D.r){const [id,ix,n]=D.r.split(':').map(Number);const t=S.tickets.find(x=>x.id===id),it=t&&t.items[ix];if(!it)return;
+  snap();it.d=Math.min(it.q,it.d+n);it.s=Math.max(it.s,it.d);play('ra');buzz();commit();toast(`Bàn ${t.table}: ${plain(it)} đã ra ${n}`,true);return}
+ if(D.all){const t=S.tickets.find(x=>x.id===+D.all);if(!t)return;snap();t.items.forEach(i=>{i.d=i.q;i.s=i.q});buzz();commit();toast(`Bàn ${t.table}: đã ra hết`,true);return}
+ if(D.g){const t=S.tickets.find(x=>x.id===+D.g);if(!t)return;snap();t.urg=t.urg||Date.now();commit();play('urg');
+  dlg(`<h3 style="color:var(--red)">Bàn ${t.table} đang giục</h3><p>Phiếu này đã chuyển sang GẤP và được xếp lên đầu. Gửi nhắc cho bếp ngay:</p><div class="notes" style="white-space:pre-line">${esc(pendTxt([t],'GẤP!').split('\n').slice(1).join('\n')||'Món của bàn này đều đã báo hoặc là đồ uống.')}</div><div class="row"><button type="button" id="gSpeak" data-tid="${t.id}" style="background:var(--red);color:#fff;border-color:var(--red);min-height:60px;font-size:19px">Đọc to nhắc bếp GẤP</button></div><div class="row"><button type="button" id="gCopy" data-tid="${t.id}">Copy nhắc bếp GẤP</button></div><div class="row"><button type="button" data-x class="ghost">Đóng</button></div>`,'#gCopy');return}
+ if(D.snd){S.sound=D.snd==='1';persist();document.querySelectorAll('[data-snd]').forEach(x=>x.classList.toggle('on',x===b));if(S.sound)play('save');return}
+ if(D.ar||D.rt||D.rp){if(D.ar)S.autoRead=D.ar==='1';if(D.rt)S.rate=+D.rt;if(D.rp)S.reps=+D.rp;persist();const g=D.ar?'ar':D.rt?'rt':'rp';document.querySelectorAll('[data-'+g+']').forEach(x=>x.classList.toggle('on',x===b));return}
+ if(D.snap!==undefined){const x=snapList()[+D.snap];if(x){try{restoreTo(JSON.parse(x.data),'Đã lấy lại bản lưu lúc '+hm(x.t))}catch(e){toast('Bản lưu bị lỗi')}}return}
+ if(D.z){S.zoom=+D.z;persist();applyZoom();return}
+ if(b.hasAttribute('data-x')){close();return}
+ switch(b.id){
+  case 'curT':curOpen=!curOpen;render();break;
+  case 'save':saveTicket();break;
+  case 'clr':cur={table:null,items:[],urg:false};curOpen=false;$('#note').value='';render();break;
+  case 'qx':$('#q').value='';render();$('#q').focus();break;
+  case 'copy':{const nt=openT().filter(t=>t.note&&t.items.some(i=>i.k&&i.q>i.s));let s=txt(newAgg(),'BÁO BẾP');if(nt.length)s+='\nGHI CHÚ: '+nt.map(t=>'B'+t.table+': '+t.note).join(' | ');copy(s,markReported);break}
+  case 'copyMiss':copy(txt(missAgg(),'NHẮC BẾP, CÒN THIẾU'));break;
+  case 'rep':markReported();toast('Đã đánh dấu đã báo bếp',true);break;
+  case 'undo':case 'toastU':doUndo();$('#toast').classList.remove('on');break;
+  case 'set':settings();break;
+  case 'help':guide();break;
+  case 'bkOpen':case 'bkOpen2':backupDlg();break;
+  case 'bkFile':saveFile();break;
+  case 'bkCopy':packState().then(t=>copy(t,null,'Đã copy mã sao lưu. Dán vào Zalo "Cloud của tôi"'));break;
+  case 'bkPick':$('#bkInput').click();break;
+  case 'bkPaste':dlg(`<h3>Dán mã sao lưu</h3><p>Giữ ngón tay vào ô dưới, chọn Dán, rồi bấm Khôi phục.</p><textarea id="bkTxt" placeholder="HLBK1:..."></textarea><div class="row"><button type="button" data-x class="ghost">Hủy</button><button type="button" class="hot" id="bkDo">Khôi phục</button></div>`,'#bkTxt');break;
+  case 'bkDo':unpackState($('#bkTxt').value).then(st=>restoreTo(st,'Đã khôi phục dữ liệu')).catch(()=>toast('Mã sao lưu không đúng, hãy copy lại cho đủ'));break;
+  case 'sDemo':{snap();if(!S.sample)autoSnap('Trước khi nạp phiếu mẫu');const d=seed();S.tickets=d.tickets;S.seq=d.seq;S.bills=[];S.adj={};S.billSeq=0;S.sample=true;S.last=d.last;close();commit();toast('Đã nạp 4 phiếu mẫu để tập',true);break}
+  case 'rdOk':{const t=S.tickets.find(x=>x.id===rcur);if(t){snap();t.items.forEach(i=>{if(i.k)i.s=i.q});S.last=Date.now();persist();render();toast(`Bàn ${t.table}: bếp đã nhận`,true)}nextRead();break}
+  case 'rdAgain':speakTicket();break;
+  case 'rdLater':nextRead();break;
+  case 'speakAll':openT().filter(t=>rLines(t).length).sort((a,b)=>a.t-b.t).forEach(t=>enqueue(t.id));break;
+  case 'gSpeak':{const t=S.tickets.find(x=>x.id===+b.dataset.tid);close();if(t)speakSeq(urgLines([t],`Gấp, gấp! Bàn ${t.table} khách đang giục.`));break}
+  case 'vTest':{const k=S.sound;speakSeq(['Bếp ơi, bàn chín.','Ốc hương, bơ tỏi. Hai phần.','Cua thịt, trứng muối. Một phần, một phẩy hai ký.']);break}
+  case 'urgT':cur.urg=!cur.urg;if(cur.urg)play('urg');render();break;
+  case 'gCopy':{const t=S.tickets.find(x=>x.id===+b.dataset.tid);close();if(t)copy(pendTxt([t],'GẤP! BÀN '+t.table+' KHÁCH GIỤC'));break}
+  case 'alertCopy':{const a=alertsList();speakSeq(urgLines(a,'Gấp, gấp! Bếp ơi, '+a.map(t=>'bàn '+t.table).join(', ')+' chờ lâu quá rồi.'));break}
+  case 'alertGo':tab='ra';filt=null;render();scrollTo({top:0});break;
+  case 'alertOk':{const now=Date.now();alertsList().forEach(t=>t.lateAck=now);persist();render();toast('Đã tắt chuông. Sau 10 phút chưa có món sẽ nhắc lại');break}
+  case 'sTest':{const k=S.sound;S.sound=true;play('alarm');S.sound=k;break}
+  case 'gClose':close();break;
+  case 'sOk':saveSettings();break;
+  case 'sReset':$('#sMenu').value=MENU_TXT;toast('Đã nạp menu gốc, bấm Lưu cài đặt để áp dụng');break;
+  case 'sEnd':dlg(`<h3>Kết thúc ca?</h3><p>Toàn bộ phiếu và hóa đơn của ca sẽ bị xóa. Menu và cài đặt giữ nguyên.</p>${unpaid().length?`<p style="color:var(--red);font-weight:700">Còn ${unpaid().length} bàn chưa thanh toán!</p>`:''}<p><b>Làm 2 bước này trước khi xóa:</b></p><div class="row"><button type="button" id="repCopy">1. Copy báo cáo ca</button><button type="button" id="bkFile">2. Lưu file sao lưu</button></div><p>Máy cũng tự giữ một bản trong máy, lấy lại được ở mục Sao lưu.</p><div class="row"><button type="button" data-x class="ghost">Không</button><button type="button" class="hot" id="eOk">Xóa, bắt đầu ca mới</button></div>`);break;
+  case 'eOk':case 'clrSample':if(b.id==='eOk'&&!S.sample)autoSnap('Trước khi kết thúc ca');snap();S.tickets=[];S.bills=[];S.adj={};S.billSeq=0;billTable=null;S.seq=0;S.last=null;S.sample=false;close();commit();toast('Đã bắt đầu ca mới',true);break;
+ }
+});
+$('#q').addEventListener('input',render);
+document.addEventListener('change',e=>{if(e.target.id!=='bkInput'||!e.target.files[0])return;e.target.files[0].text().then(unpackState).then(st=>restoreTo(st,'Đã khôi phục từ file')).catch(()=>toast('File không đúng, hãy chọn file saoluu-huonglan'))});
+$('#note').addEventListener('keydown',e=>{if(e.key==='Enter')saveTicket()});
+$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')close()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('tr[data-e]'))editLine(e.target.dataset.e);if(e.key==='Escape'&&!$('#dlg').hidden)close()});
+addEventListener('resize',()=>render());
+const tick=setInterval(()=>{const a=document.activeElement;if(a&&a.matches('input,textarea')&&!$('#dlg').hidden)return;if(a&&a.id==='given')return;render()},20000);
+document.addEventListener('input',e=>{if(e.target.id!=='given')return;given=parseInt(e.target.value.replace(/\D/g,''))||0;
+ const u=unpaid().find(x=>x.table===billTable);if(!u)return;const c=billCalc(billTable,u.ts),ch=given-c.total,el=document.querySelector('.chg');
+ if(el){el.classList.toggle('neg',!!given&&ch<0);el.innerHTML=`<span>${given?(ch>=0?'Tiền thối lại cho khách':'Khách còn thiếu'):'Tiền thối lại'}</span><b>${given?money(Math.abs(ch)):'—'}</b>`}});
+document.addEventListener('pointerdown',()=>{ac();keepAwake()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){keepAwake();render()}});
+const ro=new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',$('#hd').offsetHeight+'px'));ro.observe($('#hd'));
+applyZoom();render();
+if(!S.seen){S.seen=true;persist();guide()}
+}
+</script>
+<script>
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+</script>
+</body>
+</html>
