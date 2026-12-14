@@ -3674,6 +3674,7 @@ const _rt=repText;repText=function(){return _rt()+byStaff()};
 /* Khởi động: link cũ > phiên cũ > một người duy nhất > chọn tên */
 (async()=>{
  if(!window.crypto||!crypto.subtle)return view('home');
+ try{let ch=false;for(const o of A.issued){if(!o.code||o.code.length!==6||o.exp!==undefined){o.code=await mk(o.u);delete o.exp;ch=true}}if(ch)save()}catch(e){}
  const m=location.hash.match(/#dk=([^&]+)(?:&n=(.*))?$/);
  if(m){
   history.replaceState(null,'',location.pathname+location.search);
@@ -3693,7 +3694,7 @@ const _rt=repText;repText=function(){return _rt()+byStaff()};
 }
 </script>
 <script>
-if('serviceWorker' in navigator&&location.protocol.startsWith('http')){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__rl){window.__rl=1;location.reload()}});addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 </script>
 
 </body>
