@@ -1,4 +1,4 @@
-const V='tongmon-pwa-v2';
+const V='tongmon-pwa-v3';
 const CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png',
 'fonts/BeVietnamPro-400-latin.woff2','fonts/BeVietnamPro-400-vietnamese.woff2','fonts/BeVietnamPro-500-latin.woff2','fonts/BeVietnamPro-500-vietnamese.woff2',
 'fonts/BeVietnamPro-600-latin.woff2','fonts/BeVietnamPro-600-vietnamese.woff2','fonts/BeVietnamPro-800-latin.woff2','fonts/BeVietnamPro-800-vietnamese.woff2',

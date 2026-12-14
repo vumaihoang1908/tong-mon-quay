@@ -409,6 +409,22 @@ summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weig
  .alert span{flex:1 1 auto}.alert button{flex:none}
  .cats,.chips{flex-wrap:wrap;margin-left:0;margin-right:0;padding:0}
 }
+
+.who{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:1 1 100%;font-size:17px}
+.who[hidden]{display:none}.who b{font-weight:800}.who small{display:block;color:var(--red);font-weight:700;font-size:14px}
+.who button{min-height:42px;padding:4px 14px;font-size:16px}
+body.locked{overflow:hidden}
+#gate{position:fixed;inset:0;z-index:100000;background:var(--bg);overflow:auto;padding:max(16px,env(safe-area-inset-top,0px)) 18px 28px}
+#gate[hidden]{display:none}
+#gate .gh{text-align:center;margin:18px 0 22px}#gate .gh b{font:400 clamp(30px,8vw,44px)/1.1 var(--hand);text-transform:uppercase;background:var(--brush);padding:6px 14px;border-radius:12px;display:inline-block}
+#gate .gh span{display:block;font-weight:600;margin-top:8px}
+#gate .gb{max-width:460px;margin:0 auto}#gate h2{font:400 34px/1.1 var(--hand);margin:6px 0 8px}
+#gate label{display:block;font-weight:700;margin:14px 0 6px}
+#gate input{width:100%;font-size:26px;padding:10px 14px;min-height:56px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);letter-spacing:.06em}
+#gate .gl{display:flex;flex-direction:column;gap:12px;margin-top:18px}
+#gate .gl button{min-height:64px;font-size:23px;font-weight:800}#gate .gl button small{display:block;font-size:15px;font-weight:500}
+#gate .gs{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}#gate .gs button{flex:1}
+#gate .ge{color:var(--red);font-weight:800;min-height:26px;margin-top:10px}
 </style>
 </head>
 <body>
@@ -422,8 +438,10 @@ summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weig
   <button id="undo" type="button"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Quay lại</button>
   <button id="set" type="button" aria-label="Cài đặt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Cài đặt</button>
  </div>
+ <div class="who" id="who" hidden><span>Đang trực: <b id="whoN"></b><small id="whoX"></small></span><button type="button" id="whoBtn">Đổi người</button></div>
  <div class="stats" id="stats"></div>
 </header>
+<div id="gate" hidden></div>
 <div class="banner" id="banner" hidden>
  <span>Đang có 4 phiếu mẫu để tập bấm thử. Menu là menu thật của quán.</span>
  <button id="clrSample" class="hot" type="button">Xóa phiếu mẫu, bắt đầu dùng</button>
@@ -497,6 +515,13 @@ summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weig
 <template id="guideT">
  <div class="g">
   <h3>Hướng dẫn sử dụng</h3>
+  <h4><i>Đầu ca</i>Đăng nhập</h4>
+  <ol>
+   <li>Chạm <b>tên của mình</b>, nhập <b>mã PIN 4 số</b>, bấm <span class="demo hot">Vào ca</span>.</li>
+   <li>Hết ca hoặc đổi người: bấm <span class="demo">Đổi người</span> dưới tên quán.</li>
+   <li>Lần đầu: bấm <b>Đăng ký người mới</b>, nhập tên đăng nhập và mã chủ quán đã gửi, tự đặt PIN.</li>
+   <li>Quên PIN: nhờ chủ quán xóa tên khỏi máy rồi đăng ký lại.</li>
+  </ol>
   <p>Có 4 việc chính: <b>nhập phiếu</b>, <b>báo bếp</b>, <b>ra món</b>, <b>tính tiền</b>. Bốn nút này luôn nằm ở dưới cùng màn hình.</p>
 
   <h4><i>Việc 1</i>Có phiếu order mới</h4>
@@ -2997,6 +3022,8 @@ function load(){try{const r=localStorage.getItem(K);if(r){const o=JSON.parse(r);
  o.bills=o.bills||[];o.adj=o.adj||{};return o}}}catch(e){}return null}
 let dirty=false;
 function persist(){dirty=true;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+let ME=null;const who=()=>ME?ME.u:'';
+function logEv(a,tb,n){S.log=S.log||[];S.log.push({t:Date.now(),u:who(),a,tb:tb||0,n:n||1});if(S.log.length>3000)S.log.splice(0,S.log.length-3000)}
 /* ===== Sao lưu ===== */
 const BK='tongmon-bk';
 function snapList(){try{return JSON.parse(localStorage.getItem(BK)||'[]')}catch(e){return []}}
@@ -3268,21 +3295,21 @@ function billClick(b){
  if(D.e){editLine(D.e);return true}
  if(D.pm){payMode=D.pm;render();return true}
  if(D.gv){given=+D.gv;render();return true}
- if(D.ad){snap();S.adj=S.adj||{};const a=S.adj[billTable]=S.adj[billTable]||{};
+ if(D.ad){snap();logEv('giam');S.adj=S.adj||{};const a=S.adj[billTable]=S.adj[billTable]||{};
   if(D.ad==='clear')delete S.adj[billTable];else if(D.ad==='r')a.r=!a.r;else{const v=+D.ad.slice(2);a.dp=a.dp===v?0:v;a.d=0}
   commit();return true}
  switch(b.id){
   case 'ttBack':billTable=null;render();scrollTo({top:0});return true;
   case 'adjMore':adjDialog();return true;
-  case 'aOk':{snap();S.adj=S.adj||{};const a=S.adj[billTable]=S.adj[billTable]||{};
+  case 'aOk':{snap();logEv('giam');S.adj=S.adj||{};const a=S.adj[billTable]=S.adj[billTable]||{};
    a.d=Math.max(0,(parseFloat($('#aD').value)||0)*1000);a.dp=Math.min(100,Math.max(0,parseFloat($('#aP').value)||0));if(a.dp)a.d=0;
    a.s=Math.max(0,(parseFloat($('#aS').value)||0)*1000);a.sn=$('#aN').value.trim();close();commit();return true}
-  case 'eSave':{if(!editRefs)return true;snap();const pv=$('#eP').value.trim(),w=$('#eW')?parseFloat($('#eW').value.replace(',','.'))||null:undefined;
+  case 'eSave':{if(!editRefs)return true;snap();logEv('sua');const pv=$('#eP').value.trim(),w=$('#eW')?parseFloat($('#eW').value.replace(',','.'))||null:undefined;
    for(const r of editRefs){const i=refItem(r);if(!i)continue;if(pv!=='')i.p=Math.round(parseFloat(pv.replace(',','.'))*1000);if(w!==undefined)i.w=w}
    close();commit();toast('Đã sửa',true);return true}
-  case 'eMinus':{if(!editRefs)return true;snap();const its=editRefs.map(refItem).filter(i=>i&&i.q>0);const i=its.find(x=>left(x)>0)||its[its.length-1];
+  case 'eMinus':{if(!editRefs)return true;snap();logEv('sua');const its=editRefs.map(refItem).filter(i=>i&&i.q>0);const i=its.find(x=>left(x)>0)||its[its.length-1];
    if(i){i.q--;i.s=Math.min(i.s,i.q);i.d=Math.min(i.d,i.q)}close();commit();toast('Đã bớt 1 phần',true);return true}
-  case 'ePlus':{if(!editRefs)return true;snap();const i=refItem(editRefs[editRefs.length-1]);if(i)i.q++;close();commit();toast(i&&i.k?'Đã thêm 1 phần. Nhớ báo bếp':'Đã thêm 1 phần',true);return true}
+  case 'ePlus':{if(!editRefs)return true;snap();logEv('sua');const i=refItem(editRefs[editRefs.length-1]);if(i)i.q++;close();commit();toast(i&&i.k?'Đã thêm 1 phần. Nhớ báo bếp':'Đã thêm 1 phần',true);return true}
   case 'billCopy':{const u=unpaid().find(x=>x.table===billTable);if(u)copy(billText(billTable,billCalc(billTable,u.ts),payMode),null,'Đã copy hóa đơn. Dán vào Zalo gửi khách');return true}
   case 'billPrint':{const u=unpaid().find(x=>x.table===billTable);if(!u)return true;$('#printArea').innerHTML=receiptHtml(billTable,billCalc(billTable,u.ts),u.ts);
    try{window.print()}catch(e){}toast('Nếu không hiện hộp in: mở bằng Chrome trên máy có kết nối máy in');return true}
@@ -3290,8 +3317,8 @@ function billClick(b){
    dlg(`<h3>Thu ${money(c.total)}?</h3><p>Bàn ${billTable} · ${payMode==='cash'?'Tiền mặt'+(given?`, khách đưa ${money(given)}, thối ${money(Math.max(0,given-c.total))}`:''):'Chuyển khoản (đã thấy tiền về tài khoản)'}</p>${c.left?`<p style="color:var(--red);font-weight:700">Còn ${c.left} món chưa ra vẫn được tính tiền.</p>`:''}<div class="row"><button type="button" data-x class="ghost">Chưa</button><button type="button" class="okb" id="payOk">Đúng, đã thu</button></div>`,'#payOk');return true}
   case 'payOk':{const u=unpaid().find(x=>x.table===billTable);if(!u){close();return true}snap();const c=billCalc(billTable,u.ts);
    S.billSeq=(S.billSeq||0)+1;S.bills=S.bills||[];
-   S.bills.push({id:S.billSeq,table:billTable,t:Date.now(),tin:u.ts[0].t,method:payMode,given,sub:c.sub,disc:c.disc,sur:c.sur,round:c.round,total:c.total,lines:c.L.map(o=>({n:o.n,v:o.v,q:o.q,w:o.w,p:o.p,amt:o.amt}))});
-   u.ts.forEach(t=>t.paid=S.billSeq);if(S.adj)delete S.adj[billTable];const tb=billTable;billTable=null;given=0;close();play('save');commit();toast(`Bàn ${tb}: đã thu ${money(c.total)}`,true);scrollTo({top:0});return true}
+   S.bills.push({id:S.billSeq,table:billTable,t:Date.now(),by:who(),tin:u.ts[0].t,method:payMode,given,sub:c.sub,disc:c.disc,sur:c.sur,round:c.round,total:c.total,lines:c.L.map(o=>({n:o.n,v:o.v,q:o.q,w:o.w,p:o.p,amt:o.amt}))});
+   logEv('thu',billTable,c.total);u.ts.forEach(t=>t.paid=S.billSeq);if(S.adj)delete S.adj[billTable];const tb=billTable;billTable=null;given=0;close();play('save');commit();toast(`Bàn ${tb}: đã thu ${money(c.total)}`,true);scrollTo({top:0});return true}
   case 'repCopy':copy(repText(),null,'Đã copy báo cáo. Dán vào Zalo gửi chủ quán');return true;
  }
  return false;
@@ -3385,8 +3412,8 @@ function markReported(){snap();for(const t of S.tickets)for(const i of t.items)i
 function saveTicket(){
  const items=cur.items.filter(i=>i.q>0);if(!cur.table||!items.length)return;
  snap();const add=busy(cur.table);S.seq++;
- S.tickets.push({id:S.seq,table:cur.table,t:Date.now(),add,urg:cur.urg?Date.now():0,note:$('#note').value.trim(),items:items.map(i=>({p:i.p,u:i.u,m:i.m,n:i.n,v:i.v,q:i.q,w:i.w,k:i.k,s:0,d:0}))});
- const tb=cur.table;cur={table:null,items:[],urg:false};curOpen=false;$('#note').value='';$('#q').value='';
+ S.tickets.push({id:S.seq,table:cur.table,t:Date.now(),by:who(),add,urg:cur.urg?Date.now():0,note:$('#note').value.trim(),items:items.map(i=>({p:i.p,u:i.u,m:i.m,n:i.n,v:i.v,q:i.q,w:i.w,k:i.k,s:0,d:0}))});
+ logEv('phieu',cur.table,items.reduce((x,i)=>x+i.q,0));const tb=cur.table;cur={table:null,items:[],urg:false};curOpen=false;$('#note').value='';$('#q').value='';
  buzz();commit();toast(`Đã lưu phiếu #${S.seq} · Bàn ${tb}`,true);scrollTo({top:0});
  if(S.autoRead!==false&&S.tickets[S.tickets.length-1].items.some(i=>i.k))enqueue(S.seq);else play('save');
 }
@@ -3438,8 +3465,8 @@ document.addEventListener('click',e=>{
  if(D.cm){const k=+D.cm;cur.items[k].q--;if(cur.items[k].q<=0)cur.items.splice(k,1);render();return}
  if(D.f!==undefined){filt=D.f||null;render();return}
  if(D.r){const [id,ix,n]=D.r.split(':').map(Number);const t=S.tickets.find(x=>x.id===id),it=t&&t.items[ix];if(!it)return;
-  snap();it.d=Math.min(it.q,it.d+n);it.s=Math.max(it.s,it.d);play('ra');buzz();commit();toast(`Bàn ${t.table}: ${plain(it)} đã ra ${n}`,true);return}
- if(D.all){const t=S.tickets.find(x=>x.id===+D.all);if(!t)return;snap();t.items.forEach(i=>{i.d=i.q;i.s=i.q});buzz();commit();toast(`Bàn ${t.table}: đã ra hết`,true);return}
+  snap();logEv('ra',t.table,Math.min(n,left(it)));it.d=Math.min(it.q,it.d+n);it.s=Math.max(it.s,it.d);play('ra');buzz();commit();toast(`Bàn ${t.table}: ${plain(it)} đã ra ${n}`,true);return}
+ if(D.all){const t=S.tickets.find(x=>x.id===+D.all);if(!t)return;snap();logEv('ra',t.table,t.items.reduce((x,i)=>x+left(i),0));t.items.forEach(i=>{i.d=i.q;i.s=i.q});buzz();commit();toast(`Bàn ${t.table}: đã ra hết`,true);return}
  if(D.g){const t=S.tickets.find(x=>x.id===+D.g);if(!t)return;snap();t.urg=t.urg||Date.now();commit();play('urg');
   dlg(`<h3 style="color:var(--red)">Bàn ${t.table} đang giục</h3><p>Phiếu này đã chuyển sang GẤP và được xếp lên đầu. Gửi nhắc cho bếp ngay:</p><div class="notes" style="white-space:pre-line">${esc(pendTxt([t],'GẤP!').split('\n').slice(1).join('\n')||'Món của bàn này đều đã báo hoặc là đồ uống.')}</div><div class="row"><button type="button" id="gSpeak" data-tid="${t.id}" style="background:var(--red);color:#fff;border-color:var(--red);min-height:60px;font-size:19px">Đọc to nhắc bếp GẤP</button></div><div class="row"><button type="button" id="gCopy" data-tid="${t.id}">Copy nhắc bếp GẤP</button></div><div class="row"><button type="button" data-x class="ghost">Đóng</button></div>`,'#gCopy');return}
  if(D.snd){S.sound=D.snd==='1';persist();document.querySelectorAll('[data-snd]').forEach(x=>x.classList.toggle('on',x===b));if(S.sound)play('save');return}
@@ -3481,7 +3508,7 @@ document.addEventListener('click',e=>{
   case 'sOk':saveSettings();break;
   case 'sReset':$('#sMenu').value=MENU_TXT;toast('Đã nạp menu gốc, bấm Lưu cài đặt để áp dụng');break;
   case 'sEnd':dlg(`<h3>Kết thúc ca?</h3><p>Toàn bộ phiếu và hóa đơn của ca sẽ bị xóa. Menu và cài đặt giữ nguyên.</p>${unpaid().length?`<p style="color:var(--red);font-weight:700">Còn ${unpaid().length} bàn chưa thanh toán!</p>`:''}<p><b>Làm 2 bước này trước khi xóa:</b></p><div class="row"><button type="button" id="repCopy">1. Copy báo cáo ca</button><button type="button" id="bkFile">2. Lưu file sao lưu</button></div><p>Máy cũng tự giữ một bản trong máy, lấy lại được ở mục Sao lưu.</p><div class="row"><button type="button" data-x class="ghost">Không</button><button type="button" class="hot" id="eOk">Xóa, bắt đầu ca mới</button></div>`);break;
-  case 'eOk':case 'clrSample':if(b.id==='eOk'&&!S.sample)autoSnap('Trước khi kết thúc ca');snap();S.tickets=[];S.bills=[];S.adj={};S.billSeq=0;billTable=null;S.seq=0;S.last=null;S.sample=false;close();commit();toast('Đã bắt đầu ca mới',true);break;
+  case 'eOk':case 'clrSample':if(b.id==='eOk'&&!S.sample)autoSnap('Trước khi kết thúc ca');snap();S.tickets=[];S.log=[];S.bills=[];S.adj={};S.billSeq=0;billTable=null;S.seq=0;S.last=null;S.sample=false;close();commit();toast('Đã bắt đầu ca mới',true);break;
  }
 });
 $('#q').addEventListener('input',render);
@@ -3499,10 +3526,140 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 const ro=new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',$('#hd').offsetHeight+'px'));ro.observe($('#hd'));
 applyZoom();render();
 if(!S.seen){S.seen=true;persist();guide()}
+/* ===== Nhân viên: đăng ký bằng mã chủ quán gửi, đăng nhập bằng PIN ===== */
+(()=>{
+const KEY='8X4VHKPATSDGMJQQ',OWNER_SALT='hl-owner-v1',OWNER_HASH='13a1b0eaaf8d06a1355c34c81df9415205cbfae1aba75645db28c65a40be8a66';
+const AK='tongmon-auth',AL='23456789ABCDEFGHJKMNPQRSTUVWXYZ',D0=Date.UTC(2024,0,1)/864e5,IDLE=8*3600e3;
+const today=()=>Math.floor(Date.now()/864e5)-D0;
+const dstr=d=>{const t=new Date((d+D0)*864e5);return t.getUTCDate()+'/'+(t.getUTCMonth()+1)+'/'+t.getUTCFullYear()};
+const sha=async s=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+const enc3=n=>{let s='';for(let i=0;i<3;i++){s=AL[n%31]+s;n=Math.floor(n/31)}return s};
+const dec3=s=>[...s].reduce((a,c)=>a*31+AL.indexOf(c),0);
+async function mk(u,exp){const h=await sha(KEY+'|'+u+'|'+exp);let c='';for(let i=0;i<5;i++)c+=AL[parseInt(h.substr(i*2,2),16)%31];return enc3(exp)+c}
+const fmt=c=>c.slice(0,3)+'-'+c.slice(3);
+const clean=s=>String(s).toUpperCase().replace(/[^A-Z0-9]/g,'');
+const un=s=>norm(s).replace(/[^a-z0-9]/g,'').slice(0,12);
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
+const pinH=(u,p)=>sha('pin|'+u+'|'+p);
+let A={owner:null,staff:[],issued:[],cur:null,at:0};
+try{Object.assign(A,JSON.parse(localStorage.getItem(AK)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(AK,JSON.stringify(A))}catch(e){}};
+const G=document.getElementById('gate');
+const users=()=>[...(A.owner?[{u:'chu',name:'Chủ quán',owner:true}]:[]),...A.staff.map(s=>({u:s.u,name:s.name,exp:s.exp}))];
+const nameOf=u=>u==='chu'?'Chủ quán':(A.staff.find(s=>s.u===u)||{}).name||(u?cap(u):'(chưa đăng nhập)');
+
+function showWho(){
+ const w=document.getElementById('who');if(!ME){w.hidden=true;return}
+ w.hidden=false;document.getElementById('whoN').textContent=ME.name;
+ const s=A.staff.find(x=>x.u===ME.u),left=s?s.exp-today():99;
+ document.getElementById('whoX').textContent=left<=7?`Mã đăng ký còn ${Math.max(0,left)} ngày, hỏi chủ quán mã mới`:'';
+}
+function enter(u){
+ ME=u==='chu'?{u:'chu',name:'Chủ quán',owner:true}:{u,name:nameOf(u)};
+ A.cur=u;A.at=Date.now();save();G.hidden=true;document.body.classList.remove('locked');showWho();render();
+ toast('Xin chào '+ME.name);
+}
+function lock(){ME=null;A.cur=null;save();showWho();view('home')}
+function view(v,x){
+ G.hidden=false;document.body.classList.add('locked');
+ const us=users(),hd='<div class="gh"><b>HẢI SẢN HƯƠNG LAN</b><span>Tổng món quầy</span></div>';
+ let h='';
+ if(!window.crypto||!crypto.subtle)h=`<p class="ge">Trình duyệt này không hỗ trợ đăng nhập. Hãy mở app bằng Chrome hoặc Safari qua đường link https.</p>`;
+ else if(v==='home'){
+  h=us.length?`<h2>Ai đang trực?</h2><p>Chạm vào tên của mình.</p><div class="gl">${us.map(o=>`<button type="button" data-au="pick" data-u="${esc(o.u)}">${esc(o.name)}</button>`).join('')}</div>
+   <div class="gs"><button type="button" class="ghost" data-au="reg">Đăng ký người mới</button><button type="button" class="ghost" data-au="own">Chủ quán</button></div>`
+  :`<h2>Chào mừng</h2><p>Bạn là ai?</p><div class="gl"><button type="button" class="hot" data-au="reg">Tôi là nhân viên<small>Có mã chủ quán đã gửi</small></button><button type="button" data-au="own">Tôi là chủ quán</button></div>`}
+ else if(v==='pin'){const o=users().find(z=>z.u===x);h=`<h2>${esc(o?o.name:'')}</h2><label for="gP">Nhập mã PIN</label><input id="gP" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••"><div class="ge" id="gE"></div><div class="gl"><button type="button" class="hot" data-au="pinOk" data-u="${esc(x)}">Vào ca</button><button type="button" class="ghost" data-au="home">Quay lại</button></div>`}
+ else if(v==='reg'){h=`<h2>Đăng ký nhân viên</h2><p>Nhập đúng như chủ quán đã gửi.</p><label for="rU">Tên đăng nhập</label><input id="rU" type="text" autocapitalize="none" autocomplete="off" placeholder="ví dụ: lan"><label for="rC">Mã đăng ký</label><input id="rC" type="text" autocapitalize="characters" autocomplete="off" placeholder="ví dụ: 5AB-K3F9M"><label for="rP">Tự đặt mã PIN (4 số)</label><input id="rP" type="password" inputmode="numeric" maxlength="4" autocomplete="off"><label for="rP2">Nhập lại mã PIN</label><input id="rP2" type="password" inputmode="numeric" maxlength="4" autocomplete="off"><div class="ge" id="gE"></div><div class="gl"><button type="button" class="hot" data-au="regOk">Đăng ký và vào ca</button><button type="button" class="ghost" data-au="home">Quay lại</button></div>`}
+ else if(v==='own'){h=`<h2>Chủ quán</h2><label for="oC">Mã chủ quán</label><input id="oC" type="text" autocapitalize="characters" autocomplete="off"><label for="oP">Đặt mã PIN (4 đến 6 số)</label><input id="oP" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><div class="ge" id="gE"></div><div class="gl"><button type="button" class="hot" data-au="ownOk">Vào</button><button type="button" class="ghost" data-au="home">Quay lại</button></div>`}
+ G.innerHTML=hd+'<div class="gb">'+h+'</div>';
+ const f=G.querySelector('input');f&&setTimeout(()=>f.focus(),50);
+}
+const err=m=>{const e=document.getElementById('gE');if(e)e.textContent=m};
+async function doPin(u){
+ const p=document.getElementById('gP').value;
+ if(u==='chu'){if(A.owner&&await pinH('chu',p)===A.owner.ph)return enter('chu');return err('Sai mã PIN. Thử lại.')}
+ const s=A.staff.find(z=>z.u===u);if(!s)return err('Không tìm thấy tên này.');
+ if(s.exp<today())return err('Mã đăng ký đã hết hạn. Hỏi chủ quán mã mới rồi bấm Quay lại, Đăng ký người mới.');
+ if(await pinH(u,p)!==s.ph)return err('Sai mã PIN. Thử lại.');
+ enter(u);
+}
+async function doReg(){
+ const typed=document.getElementById('rU').value.trim(),u=un(typed),code=clean(document.getElementById('rC').value),p=document.getElementById('rP').value,p2=document.getElementById('rP2').value;
+ if(!u)return err('Hãy nhập tên đăng nhập.');
+ if(code.length!==8||[...code].some(c=>!AL.includes(c)))return err('Mã đăng ký gồm 8 chữ và số. Kiểm tra lại.');
+ if(!/^\d{4}$/.test(p))return err('Mã PIN phải đúng 4 chữ số.');
+ if(p!==p2)return err('Hai lần nhập mã PIN chưa giống nhau.');
+ const exp=dec3(code.slice(0,3));
+ if(await mk(u,exp)!==code)return err('Tên đăng nhập hoặc mã chưa đúng. Hỏi lại chủ quán.');
+ if(exp<today())return err('Mã này đã hết hạn. Xin chủ quán gửi mã mới.');
+ A.staff=A.staff.filter(s=>s.u!==u);A.staff.push({u,name:cap(typed),ph:await pinH(u,p),exp});enter(u);
+}
+async function doOwn(){
+ const c=clean(document.getElementById('oC').value),p=document.getElementById('oP').value;
+ if(await sha(OWNER_SALT+c)!==OWNER_HASH)return err('Mã chủ quán chưa đúng.');
+ if(!/^\d{4,6}$/.test(p))return err('Mã PIN gồm 4 đến 6 chữ số.');
+ A.owner={ph:await pinH('chu',p)};enter('chu');
+}
+/* Quản lý nhân viên (chỉ chủ quán) */
+function stDlg(msg){
+ if(!ME||!ME.owner)return;
+ dlg(`<h3>Nhân viên và mã đăng ký</h3>
+ <label for="nU">Tên đăng nhập mới (ngắn, không dấu, ví dụ: lan)</label><input id="nU" type="text" autocapitalize="none" autocomplete="off">
+ <label for="nE">Mã dùng được trong</label><select id="nE" style="width:100%;padding:10px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);font-size:17px;min-height:48px"><option value="30">30 ngày</option><option value="90" selected>90 ngày</option><option value="180">180 ngày</option><option value="365">1 năm</option></select>
+ <div class="row"><button type="button" class="hot" id="nGo">Tạo mã</button></div>${msg?`<div class="notes" style="white-space:pre-line;color:var(--ink);background:var(--soft)">${esc(msg)}</div><div class="row"><button type="button" id="nCopy">Copy gửi Zalo</button></div>`:''}
+ <label>Đã cấp mã</label>${A.issued.length?A.issued.slice().reverse().map((o,i)=>`<div class="row" style="align-items:center"><span style="flex:1">${esc(cap(o.u))} · hạn ${dstr(o.exp)}${o.exp<today()?' (đã hết)':''}</span><button type="button" data-au="cp" data-i="${A.issued.length-1-i}">Xem mã</button></div>`).join(''):'<p>Chưa cấp mã nào.</p>'}
+ <label>Đang đăng ký trên máy này</label>${A.staff.length?A.staff.map(s=>`<div class="row" style="align-items:center"><span style="flex:1">${esc(s.name)}${s.exp<today()?' (hết hạn)':''}</span><button type="button" class="ghost" data-au="rm" data-u="${esc(s.u)}">Xóa khỏi máy</button></div>`).join(''):'<p>Chưa có.</p>'}
+ <p>Quên PIN: bấm Xóa khỏi máy, người đó đăng ký lại bằng mã cũ và đặt PIN mới. Muốn ngừng cho ai dùng: xóa khỏi máy, và không cấp mã mới khi mã cũ hết hạn.</p>
+ <div class="row"><button type="button" data-x class="ghost">Đóng</button></div>`,'#nU');
+ if(msg)window.__stMsg=msg;
+}
+const msgFor=(u,exp,code)=>`Hải sản Hương Lan - đăng ký dùng app Tổng món quầy\n1. Mở link: ${location.origin}${location.pathname}\n2. Bấm "Tôi là nhân viên"\n3. Tên đăng nhập: ${u}\n4. Mã đăng ký: ${fmt(code)} (dùng đến ${dstr(exp)})\n5. Tự đặt mã PIN 4 số của mình và nhớ kỹ.`;
+async function issue(){
+ const u=un(document.getElementById('nU').value),days=+document.getElementById('nE').value;
+ if(!u){toast('Hãy nhập tên đăng nhập');return}
+ const exp=today()+days,code=await mk(u,exp);
+ A.issued=A.issued.filter(o=>!(o.u===u&&o.exp===exp));A.issued.push({u,exp,code});save();
+ stDlg(msgFor(u,exp,code));
+}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-au]');
+ if(b){const a=b.dataset.au;
+  if(a==='pick')view('pin',b.dataset.u);else if(a==='home')view('home');else if(a==='reg')view('reg');else if(a==='own')view('own');
+  else if(a==='pinOk')doPin(b.dataset.u);else if(a==='regOk')doReg();else if(a==='ownOk')doOwn();
+  else if(a==='cp'){const o=A.issued[+b.dataset.i];if(o)stDlg(msgFor(o.u,o.exp,o.code))}
+  else if(a==='rm'){A.staff=A.staff.filter(s=>s.u!==b.dataset.u);save();if(ME&&ME.u===b.dataset.u)lock();else stDlg()}
+  e.stopPropagation();return}
+ const id=e.target.closest('button')&&e.target.closest('button').id;
+ if(id==='whoBtn')lock();else if(id==='stOpen')stDlg();else if(id==='nGo')issue();
+ else if(id==='nCopy')copy(window.__stMsg||'',null,'Đã copy. Dán vào Zalo gửi cho nhân viên');
+},true);
+G.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const b=G.querySelector('.hot[data-au$="Ok"]');b&&b.click()});
+/* Cài đặt: thêm nút cho chủ quán */
+const _set=settings;settings=function(){_set();if(ME&&ME.owner){const x=document.getElementById('sEnd');x&&x.insertAdjacentHTML('beforebegin','<div class="row"><button type="button" id="stOpen">Nhân viên và mã đăng ký</button></div>')}};
+/* Báo cáo theo nhân viên */
+function byStaff(){
+ const P=new Map(),g=u=>{if(!P.has(u))P.set(u,{ph:0,ra:0,hd:0,tot:0,cash:0,gg:0,sua:0});return P.get(u)};
+ for(const t of S.tickets)g(t.by||'').ph++;
+ for(const b of S.bills||[]){const p=g(b.by||'');p.hd++;p.tot+=b.total;if(b.method==='cash')p.cash+=b.total;if(b.disc+b.round>0)p.gg++}
+ for(const e of S.log||[]){if(e.a==='ra')g(e.u).ra+=e.n;else if(e.a==='sua')g(e.u).sua++}
+ if(!P.size)return '';
+ return '\nTHEO NHÂN VIÊN\n'+[...P].map(([u,p])=>`- ${nameOf(u)}: nhập ${p.ph} phiếu, ra ${p.ra} phần, thu ${p.hd} hóa đơn ${money(p.tot)} (tiền mặt ${money(p.cash)}), giảm giá ${p.gg} lần, sửa/bớt ${p.sua} lần`).join('\n');
+}
+const _rt=repText;repText=function(){return _rt()+byStaff()};
+/* Khóa khi để máy quá lâu, nhớ phiên đăng nhập */
+let last=0;document.addEventListener('pointerdown',()=>{if(!ME||Date.now()-last<60000)return;last=Date.now();A.at=last;save()},true);
+setInterval(()=>{if(ME&&Date.now()-A.at>IDLE)lock()},60000);
+const s0=A.cur&&Date.now()-A.at<IDLE?users().find(z=>z.u===A.cur):null;
+if(s0&&(s0.owner||s0.exp>=today())){ME=s0.owner?{u:'chu',name:'Chủ quán',owner:true}:{u:s0.u,name:s0.name};A.at=Date.now();save();G.hidden=true;showWho()}
+else view('home');
+})();
+
 }
 </script>
 <script>
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 </script>
+
 </body>
 </html>
