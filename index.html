@@ -438,7 +438,7 @@ body.locked{overflow:hidden}
   <button id="undo" type="button"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Quay lại</button>
   <button id="set" type="button" aria-label="Cài đặt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Cài đặt</button>
  </div>
- <div class="who" id="who" hidden><span>Đang trực: <b id="whoN"></b><small id="whoX"></small></span><button type="button" id="whoBtn">Đổi người</button></div>
+ <div class="who" id="who" hidden><span>Đang trực: <b id="whoN"></b><small id="whoX"></small></span><span style="display:flex;gap:8px"><button type="button" id="stBar" hidden>Nhân viên</button><button type="button" id="whoBtn">Đổi người</button></span></div>
  <div class="stats" id="stats"></div>
 </header>
 <div id="gate" hidden></div>
@@ -3556,7 +3556,7 @@ const nameOf=u=>u==='chu'?'Chủ quán':(A.staff.find(s=>s.u===u)||{}).name||(u?
 
 function showWho(){
  const w=document.getElementById('who');if(!ME){w.hidden=true;return}
- w.hidden=false;document.getElementById('whoN').textContent=ME.name;
+ w.hidden=false;document.getElementById('whoN').textContent=ME.name;document.getElementById('stBar').hidden=!ME.owner;
  const s=A.staff.find(x=>x.u===ME.u),left=s?s.exp-today():99;
  document.getElementById('whoX').textContent=left<=7?`Mã đăng ký còn ${Math.max(0,left)} ngày, hỏi chủ quán mã mới`:'';
 }
@@ -3674,12 +3674,12 @@ document.addEventListener('click',async e=>{
   else if(a==='rm'){A.staff=A.staff.filter(s=>s.u!==b.dataset.u);save();if(ME&&ME.u===b.dataset.u)lock();else stDlg()}
   e.stopPropagation();return}
  const id=e.target.closest('button')&&e.target.closest('button').id;
- if(id==='whoBtn')lock();else if(id==='stOpen')stDlg();else if(id==='nGo')issue();else if(id==='gSet')setGeo();else if(id==='gToggle'){A.geoOn=!A.geoOn;save();stDlg()}
+ if(id==='whoBtn')lock();else if(id==='stOpen'||id==='stBar')stDlg();else if(id==='nGo')issue();else if(id==='gSet')setGeo();else if(id==='gToggle'){A.geoOn=!A.geoOn;save();stDlg()}
  else if(id==='nCopy')copy(window.__stMsg||'',null,'Đã copy. Dán vào Zalo gửi cho nhân viên');
 },true);
 G.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const b=G.querySelector('.hot[data-au$="Ok"]');b&&b.click()});
 /* Cài đặt: thêm nút cho chủ quán */
-const _set=settings;settings=function(){_set();if(ME&&ME.owner){const x=document.getElementById('sEnd');x&&x.insertAdjacentHTML('beforebegin','<div class="row"><button type="button" id="stOpen">Nhân viên và mã đăng ký</button></div>')}};
+const _set=settings;settings=function(){_set();if(ME&&ME.owner){const x=document.querySelector('#box h3');x&&x.insertAdjacentHTML('afterend','<div class="row"><button type="button" id="stOpen" class="hot">Nhân viên, mã đăng ký, vị trí quán</button></div>')}};
 /* Báo cáo theo nhân viên */
 function byStaff(){
  const P=new Map(),g=u=>{if(!P.has(u))P.set(u,{ph:0,ra:0,hd:0,tot:0,cash:0,gg:0,sua:0,ng:0});return P.get(u)};
