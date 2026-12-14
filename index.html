@@ -3528,7 +3528,7 @@ applyZoom();render();
 if(!S.seen){S.seen=true;persist();guide()}
 /* ===== Nhân viên: đăng ký bằng mã chủ quán gửi, đăng nhập bằng PIN ===== */
 (()=>{
-const KEY='8X4VHKPATSDGMJQQ',OWNER_SALT='hl-owner-v1',OWNER_HASH='13a1b0eaaf8d06a1355c34c81df9415205cbfae1aba75645db28c65a40be8a66';
+const KEY='8X4VHKPATSDGMJQQ',OWNER_SALT='hl-owner-v1',OWNER_HASH='3f335ecf16ba0bd6c758bba3dfaf3cdf423f124a1459cc81f224dc33aef81cf6';
 const AK='tongmon-auth',AL='23456789ABCDEFGHJKMNPQRSTUVWXYZ',D0=Date.UTC(2024,0,1)/864e5,IDLE=8*3600e3;
 const today=()=>Math.floor(Date.now()/864e5)-D0;
 const dstr=d=>{const t=new Date((d+D0)*864e5);return t.getUTCDate()+'/'+(t.getUTCMonth()+1)+'/'+t.getUTCFullYear()};
