@@ -517,7 +517,7 @@ body.locked{overflow:hidden}
   <h3>Hướng dẫn sử dụng</h3>
   <h4><i>Đầu ca</i>Đăng nhập</h4>
   <ol>
-   <li>Lần đầu: <b>bấm vào link</b> chủ quán gửi qua Zalo. Xong, từ đó mở app là vào luôn.</li>
+   <li>Lần đầu: bấm <b>Nhập mã đăng ký</b>, gõ mã chủ quán gửi (ví dụ <b>LAN-K3F9QX</b>). Xong, từ đó mở app là vào luôn.</li>
    <li>Dùng chung máy: bấm <span class="demo">Đổi người</span> dưới tên quán, rồi chạm tên mình.</li>
    <li>Máy hỏi quyền <b>Vị trí</b> thì bấm <b>Cho phép</b>. App chỉ dùng được khi đang ở quán.</li>
   </ol>
@@ -3528,15 +3528,11 @@ if(!S.seen){S.seen=true;persist();guide()}
 /* ===== Nhân viên: đăng ký bằng link chủ quán gửi, chỉ dùng được ở quán ===== */
 (()=>{
 const KEY='8X4VHKPATSDGMJQQ',OWNER_SALT='hl-owner-v1',OWNER_HASH='3f335ecf16ba0bd6c758bba3dfaf3cdf423f124a1459cc81f224dc33aef81cf6';
-const AK='tongmon-auth',AL='23456789ABCDEFGHJKMNPQRSTUVWXYZ',D0=Date.UTC(2024,0,1)/864e5;
-const today=()=>Math.floor(Date.now()/864e5)-D0;
+const AK='tongmon-auth',AL='23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 const sha=async s=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
-const encN=(n,len)=>{let s='';for(let i=0;i<len;i++){s=AL[n%31]+s;n=Math.floor(n/31)}return s};
-const decN=t=>[...t].reduce((a,c)=>a*31+AL.indexOf(c),0);
-const RADII=[100,150,200,300,500,1000];
-const geoStr=g=>g?encN(Math.round((g.lat+90)*2000),4)+encN(Math.round((g.lon+180)*2000),4)+AL[RADII.indexOf(g.r)]:'';
-const geoParse=t=>{if(t.length!==9)return null;const r=RADII[AL.indexOf(t[8])];return r?{lat:decN(t.slice(0,4))/2000-90,lon:decN(t.slice(4,8))/2000-180,r}:null};
-async function mk(u,exp,g){g=g||'';const h=await sha(KEY+'|'+u+'|'+exp+'|'+g);let c='';for(let i=0;i<5;i++)c+=AL[parseInt(h.substr(i*2,2),16)%31];return encN(exp,3)+g+c}
+/* Vị trí quán: điền tọa độ vào đây, ví dụ {lat:10.77690,lon:106.70090,r:200}. null = chưa giới hạn */
+const QUAN=null;
+async function mk(u){const h=await sha(KEY+'|'+u);let c='';for(let i=0;i<6;i++)c+=AL[parseInt(h.substr(i*2,2),16)%31];return c}
 const clean=s=>String(s).toUpperCase().replace(/[^A-Z0-9]/g,'');
 const un=s=>norm(s).replace(/[^a-z0-9]/g,'').slice(0,12);
 const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
@@ -3545,14 +3541,12 @@ let A={owner:null,staff:[],issued:[],cur:null,at:0};
 try{Object.assign(A,JSON.parse(localStorage.getItem(AK)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(AK,JSON.stringify(A))}catch(e){}};
 const G=document.getElementById('gate');
-const users=()=>[...(A.owner?[{u:'chu',name:'Chủ quán',owner:true}]:[]),...A.staff.map(s=>({u:s.u,name:s.name,exp:s.exp}))];
+const users=()=>[...(A.owner?[{u:'chu',name:'Chủ quán',owner:true}]:[]),...A.staff.map(s=>({u:s.u,name:s.name}))];
 const nameOf=u=>u==='chu'?'Chủ quán':(A.staff.find(s=>s.u===u)||{}).name||(u?cap(u):'(chưa đăng nhập)');
-const dstr=d=>{const t=new Date((d+D0)*864e5);return t.getUTCDate()+'/'+(t.getUTCMonth()+1)+'/'+t.getUTCFullYear()};
 function showWho(){
  const w=document.getElementById('who');if(!ME){w.hidden=true;return}
  w.hidden=false;document.getElementById('whoN').textContent=ME.name;document.getElementById('stBar').hidden=!ME.owner;
- const s=A.staff.find(x=>x.u===ME.u),left=s?s.exp-today():99;
- document.getElementById('whoX').textContent=left<=14?`Đăng ký còn ${Math.max(0,left)} ngày, nhờ chủ quán gửi link mới`:'';
+ document.getElementById('whoX').textContent='';
 }
 function enter(u){
  ME=u==='chu'?{u:'chu',name:'Chủ quán',owner:true}:{u,name:nameOf(u)};
@@ -3568,10 +3562,10 @@ function view(v,x){
  if(!window.crypto||!crypto.subtle)h=`<p class="ge">Trình duyệt này không hỗ trợ. Hãy mở app bằng Chrome hoặc Safari qua đường link https.</p>`;
  else if(v==='home'){
   h=us.length?`<h2>Ai đang trực?</h2><p>Chạm vào tên của mình.</p><div class="gl">${us.map(o=>`<button type="button" data-au="pick" data-u="${esc(o.u)}">${esc(o.name)}</button>`).join('')}</div>
-   <div class="gs"><button type="button" class="ghost" data-au="reg">Thêm người (dán mã)</button><button type="button" class="ghost" data-au="own">Chủ quán</button></div>`
-  :`<h2>Chào mừng</h2><p>Hãy <b>bấm vào link</b> chủ quán đã gửi qua Zalo (mở bằng Chrome hoặc Safari). Chỉ cần làm một lần.</p><div class="gl"><button type="button" data-au="reg">Bấm link không được? Dán mã đăng ký</button><button type="button" class="ghost" data-au="own">Tôi là chủ quán</button></div>`}
+   <div class="gs"><button type="button" class="ghost" data-au="reg">Thêm người (nhập mã)</button><button type="button" class="ghost" data-au="own">Chủ quán</button></div>`
+  :`<h2>Chào mừng</h2><p>Nhập <b>mã đăng ký</b> chủ quán đã gửi qua Zalo (ví dụ <b>LAN-K3F9QX</b>). Chỉ cần làm một lần.</p><div class="gl"><button type="button" class="hot" data-au="reg">Nhập mã đăng ký</button><button type="button" class="ghost" data-au="own">Tôi là chủ quán</button></div>`}
  else if(v==='pin'){h=`<h2>Chủ quán</h2><label for="gP">Nhập mã PIN</label><input id="gP" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••"><div class="ge" id="gE"></div><div class="gl"><button type="button" class="hot" data-au="pinOk">Vào</button><button type="button" class="ghost" data-au="home">Quay lại</button></div>`}
- else if(v==='reg'){h=`<h2>Dán mã đăng ký</h2><p>Chủ quán gửi một dòng mã dạng <b>lan.38Q8SRSN…</b>. Giữ ngón tay vào ô dưới, chọn <b>Dán</b>.</p><label for="rK">Mã đăng ký</label><input id="rK" type="text" autocapitalize="none" autocomplete="off" style="font-size:20px"><div class="ge" id="gE"></div><div class="gl"><button type="button" class="hot" data-au="regOk">Đăng ký và vào</button><button type="button" class="ghost" data-au="home">Quay lại</button></div>`}
+ else if(v==='reg'){h=`<h2>Nhập mã đăng ký</h2><p>Gõ mã chủ quán gửi, dạng <b>LAN-K3F9QX</b>.</p><label for="rK">Mã đăng ký</label><input id="rK" type="text" autocapitalize="characters" autocomplete="off" placeholder="LAN-K3F9QX"><div class="ge" id="gE"></div><div class="gl"><button type="button" class="hot" data-au="regOk">Đăng ký và vào</button><button type="button" class="ghost" data-au="home">Quay lại</button></div>`}
  else if(v==='wait'){h=`<h2>Đang kiểm tra vị trí…</h2><p>Nếu máy hỏi quyền vị trí, hãy bấm <b>Cho phép</b>.</p>`}
  else if(v==='geo'){h=`<h2>Chưa vào được</h2><p class="ge" style="font-size:20px">${esc(x.msg)}</p><div class="gl"><button type="button" class="hot" data-au="geoRetry" data-u="${esc(x.u)}">Thử lại</button><button type="button" class="ghost" data-au="home">Chọn người khác</button></div>`}
  else if(v==='own'){h=`<h2>Chủ quán</h2><label for="oC">Mã chủ quán</label><input id="oC" type="text" autocapitalize="characters" autocomplete="off"><label for="oP">Đặt mã PIN (4 đến 6 số)</label><input id="oP" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><div class="ge" id="gE"></div><div class="gl"><button type="button" class="hot" data-au="ownOk">Vào</button><button type="button" class="ghost" data-au="home">Quay lại</button></div>`}
@@ -3579,7 +3573,7 @@ function view(v,x){
  const f=G.querySelector('input');f&&setTimeout(()=>f.focus(),50);
 }
 /* Vị trí */
-const geoOf=u=>{const z=A.staff.find(q=>q.u===u);return z&&z.geo};
+const geoOf=u=>u==='chu'?null:QUAN;
 const hav=(a,b,c,d)=>{const t=x=>x*Math.PI/180,q=Math.sin(t(c-a)/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(t(d-b)/2)**2;return 12742000*Math.asin(Math.sqrt(q))};
 const pos=hi=>new Promise(res=>{if(!navigator.geolocation)return res({e:'none'});navigator.geolocation.getCurrentPosition(q=>res({lat:q.coords.latitude,lon:q.coords.longitude,acc:q.coords.accuracy}),er=>res({e:er.code===1?'denied':'fail'}),{enableHighAccuracy:!!hi,timeout:20000,maximumAge:0})});
 async function geoCheck(u){
@@ -3605,15 +3599,11 @@ setInterval(geoWatch,120000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')geoWatch()});
 /* Đăng ký: nhận "ten.MÃ" (từ link hoặc dán) */
 async function regFrom(str,label){
- const t=String(str).trim().replace(/^.*#?dk=/,''),i=t.indexOf('.');
- if(i<1)return {err:'Mã chưa đúng. Hãy chép đủ cả dòng mã chủ quán gửi.'};
- const u=un(t.slice(0,i)),code=clean(t.slice(i+1));
- if(!u||(code.length!==8&&code.length!==17)||[...code].some(c=>!AL.includes(c)))return {err:'Mã chưa đúng. Hãy chép đủ cả dòng mã chủ quán gửi.'};
- const exp=decN(code.slice(0,3)),gs=code.length===17?code.slice(3,12):'',geo=gs?geoParse(gs):null;
- if(gs&&!geo)return {err:'Mã chưa đúng. Hỏi lại chủ quán.'};
- if(await mk(u,exp,gs)!==code)return {err:'Mã chưa đúng. Hỏi lại chủ quán.'};
- if(exp<today())return {err:'Mã này đã hết hạn. Nhờ chủ quán gửi link mới.'};
- A.staff=A.staff.filter(s=>s.u!==u);A.staff.push({u,name:(label&&label.trim())||cap(u),exp,geo});save();
+ const t=String(str).trim().replace(/^.*#?dk=/,'').replace(/[.\s_]+/g,'-'),m=t.match(/^([A-Za-z0-9]+)-+([A-Za-z0-9]{6})$/);
+ if(!m)return {err:'Mã chưa đúng. Mã có dạng LAN-K3F9QX, hãy chép đủ.'};
+ const u=un(m[1]),code=m[2].toUpperCase();
+ if(!u||await mk(u)!==code)return {err:'Mã chưa đúng. Kiểm tra lại hoặc hỏi chủ quán.'};
+ A.staff=A.staff.filter(s=>s.u!==u);A.staff.push({u,name:(label&&label.trim())||cap(u)});save();
  return {u};
 }
 async function doReg(){const r=await regFrom(document.getElementById('rK').value);if(r.err)return err(r.err);enterChecked(r.u)}
@@ -3631,31 +3621,29 @@ async function doOwn(){
 function stDlg(msg){
  if(!ME||!ME.owner)return;
  dlg(`<h3>Nhân viên</h3>
- <label>Bước 1. Chỉ cho dùng ở quán</label>
- <p>${A.geo?`Đã đặt vị trí quán (bán kính ${A.geo.r} m). Đang <b>${A.geoOn?'BẬT':'TẮT'}</b>.`:'Chưa đặt. Anh đang đứng ở quán (gần quầy) thì bấm nút dưới. Làm một lần.'}</p>
- <select id="gR" style="width:100%;padding:10px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);font-size:17px;min-height:48px">${RADII.map(r=>`<option value="${r}"${(A.geo?A.geo.r:200)===r?' selected':''}>Bán kính ${r} m</option>`).join('')}</select>
- <div class="row"><button type="button" class="${A.geo?'':'hot'}" id="gSet">Đặt vị trí quán = chỗ tôi đang đứng</button>${A.geo?`<button type="button" id="gToggle" class="ghost">${A.geoOn?'Tắt':'Bật'} giới hạn</button>`:''}</div>
- <label for="nU">Bước 2. Thêm nhân viên</label>
+ <label for="nU">Thêm nhân viên</label>
  <input id="nU" type="text" autocomplete="off" placeholder="Tên nhân viên, ví dụ: Lan">
- <div class="row"><button type="button" class="hot" id="nGo">Tạo link gửi Zalo</button></div>
- ${msg?`<div class="notes" style="white-space:pre-line;color:var(--ink);background:var(--soft);word-break:break-all">${esc(msg)}</div><div class="row"><button type="button" class="okb" id="nCopy">Copy để gửi Zalo</button></div>`:''}
- ${A.issued.length?`<label>Đã gửi link</label>`+A.issued.slice().reverse().map((o,i)=>`<div class="row" style="align-items:center"><span style="flex:1">${esc(o.name||cap(o.u))}</span><button type="button" data-au="cp" data-i="${A.issued.length-1-i}">Gửi lại</button></div>`).join(''):''}
+ <div class="row"><button type="button" class="hot" id="nGo">Tạo mã</button></div>
+ ${msg?`<div class="notes" style="white-space:pre-line;color:var(--ink);background:var(--soft);font-size:20px">${esc(msg)}</div><div class="row"><button type="button" class="okb" id="nCopy">Copy để gửi Zalo</button></div>`:''}
+ ${A.issued.length?`<label>Đã tạo mã</label>`+A.issued.slice().reverse().map((o,i)=>`<div class="row" style="align-items:center"><span style="flex:1"><b>${esc(o.name||cap(o.u))}</b> · ${esc(o.u.toUpperCase())}-${esc(o.code)}</span><button type="button" data-au="cp" data-i="${A.issued.length-1-i}">Gửi lại</button></div>`).join(''):''}
  ${A.staff.length?`<label>Đang dùng trên máy này</label>`+A.staff.map(s=>`<div class="row" style="align-items:center"><span style="flex:1">${esc(s.name)}</span><button type="button" class="ghost" data-au="rm" data-u="${esc(s.u)}">Xóa khỏi máy</button></div>`).join(''):''}
+ <label>Vị trí quán ${QUAN?'(đã cài)':'(chưa cài, đang cho dùng mọi nơi)'}</label>
+ <p>${QUAN?`App chỉ dùng được trong bán kính ${QUAN.r} m quanh quán.`:'Anh đứng ở quán, bấm nút dưới, rồi gửi tọa độ cho Claude để cài vào app.'}</p>
+ <div class="row"><button type="button" id="gSet">Xem tọa độ chỗ tôi đứng</button></div>
+ ${window.__geoTxt?`<div class="notes" style="white-space:pre-line;color:var(--ink);background:var(--soft)">${esc(window.__geoTxt)}</div><div class="row"><button type="button" id="gCopy">Copy tọa độ</button></div>`:''}
  <div class="row"><button type="button" data-x class="ghost">Đóng</button></div>`,'#nU');
  if(msg)window.__stMsg=msg;
 }
 async function setGeo(){
  toast('Đang lấy vị trí, chờ vài giây…');const q=await pos(true);
  if(q.e){toast(q.e==='denied'?'Hãy cho phép Vị trí cho trình duyệt rồi thử lại':'Chưa lấy được vị trí, bật GPS rồi thử lại');return}
- const r=+document.getElementById('gR').value,lat=Math.round((q.lat+90)*2000)/2000-90,lon=Math.round((q.lon+180)*2000)/2000-180;
- A.geo={lat,lon,r};A.geoOn=true;save();stDlg();
- toast(q.acc>100?`Đã đặt, nhưng sóng GPS yếu (sai số ${Math.round(q.acc)} m). Nên ra gần cửa sổ làm lại.`:`Đã đặt vị trí quán (sai số ${Math.round(q.acc)} m)`);
+ window.__geoTxt=`lat: ${q.lat.toFixed(5)}\nlon: ${q.lon.toFixed(5)}\nsai số: ${Math.round(q.acc)} m${q.acc>100?'\n(GPS yếu, nên ra gần cửa sổ rồi bấm lại)':''}`;stDlg();
 }
-const msgFor=(o)=>`Hải sản Hương Lan - đăng ký app Tổng món quầy\nBấm vào link này (mở bằng Chrome hoặc Safari), chỉ làm 1 lần:\n${location.origin}${location.pathname}#dk=${o.u}.${o.code}&n=${encodeURIComponent(o.name||cap(o.u))}\nKhi máy hỏi quyền Vị trí, bấm Cho phép. App chỉ dùng được khi đang ở quán.\n\nNếu bấm link không được: mở app, chọn Dán mã đăng ký, rồi dán dòng này:\n${o.u}.${o.code}`;
+const msgFor=o=>`Hải sản Hương Lan - app Tổng món quầy\n1. Mở link (bằng Chrome hoặc Safari):\n${location.origin}${location.pathname}\n2. Bấm "Nhập mã đăng ký" và gõ mã:\n${o.u.toUpperCase()}-${o.code}\n3. Khi máy hỏi quyền Vị trí, bấm Cho phép.`;
 async function issue(){
  const raw=document.getElementById('nU').value.trim(),u=un(raw);
  if(!u){toast('Hãy nhập tên nhân viên');return}
- const exp=today()+365,gs=A.geo&&A.geoOn?geoStr(A.geo):'',code=await mk(u,exp,gs),o={u,exp,code,name:raw};
+ const o={u,code:await mk(u),name:raw};
  A.issued=A.issued.filter(x=>x.u!==u);A.issued.push(o);save();stDlg(msgFor(o));
 }
 document.addEventListener('click',async e=>{
@@ -3669,7 +3657,7 @@ document.addEventListener('click',async e=>{
   e.stopPropagation();return}
  const id=e.target.closest('button')&&e.target.closest('button').id;
  if(id==='whoBtn')lock();else if(id==='stOpen'||id==='stBar')stDlg();else if(id==='nGo')issue();else if(id==='gSet')setGeo();
- else if(id==='gToggle'){A.geoOn=!A.geoOn;save();stDlg()}
+ else if(id==='gCopy')copy(window.__geoTxt||'',null,'Đã copy tọa độ')
  else if(id==='nCopy')copy(window.__stMsg||'',null,'Đã copy. Mở Zalo, dán gửi cho nhân viên');
 },true);
 G.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const b=G.querySelector('.hot[data-au$="Ok"]');b&&b.click()});
@@ -3683,7 +3671,7 @@ function byStaff(){
  return '\nTHEO NHÂN VIÊN\n'+[...P].map(([u,p])=>`- ${nameOf(u)}: nhập ${p.ph} phiếu, ra ${p.ra} phần, thu ${p.hd} hóa đơn ${money(p.tot)} (tiền mặt ${money(p.cash)}), giảm giá ${p.gg} lần, sửa/bớt ${p.sua} lần${p.ng?`, MỞ APP NGOÀI QUÁN ${p.ng} lần`:''}`).join('\n');
 }
 const _rt=repText;repText=function(){return _rt()+byStaff()};
-/* Khởi động: link đăng ký > phiên cũ > một người duy nhất > chọn tên */
+/* Khởi động: link cũ > phiên cũ > một người duy nhất > chọn tên */
 (async()=>{
  if(!window.crypto||!crypto.subtle)return view('home');
  const m=location.hash.match(/#dk=([^&]+)(?:&n=(.*))?$/);
@@ -3695,8 +3683,8 @@ const _rt=repText;repText=function(){return _rt()+byStaff()};
   return enterChecked(r.u);
  }
  const us=users(),s0=A.cur&&us.find(z=>z.u===A.cur);
- if(s0&&(s0.owner||s0.exp>=today()))return s0.owner?enter(s0.u):enterChecked(s0.u);
- const st=us.filter(z=>!z.owner&&z.exp>=today());
+ if(s0)return s0.owner?enter(s0.u):enterChecked(s0.u);
+ const st=us.filter(z=>!z.owner);
  if(st.length===1&&!A.owner)return enterChecked(st[0].u);
  view('home');
 })();
