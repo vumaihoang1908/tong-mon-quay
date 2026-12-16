@@ -3530,8 +3530,8 @@ if(!S.seen){S.seen=true;persist();guide()}
 const KEY='8X4VHKPATSDGMJQQ',OWNER_SALT='hl-owner-v1',OWNER_HASH='3f335ecf16ba0bd6c758bba3dfaf3cdf423f124a1459cc81f224dc33aef81cf6';
 const AK='tongmon-auth',AL='23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 const sha=async s=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
-/* Vị trí quán: điền tọa độ vào đây, ví dụ {lat:10.77690,lon:106.70090,r:200}. null = chưa giới hạn */
-const QUAN=null;
+/* Vị trí quán (48 Trung Kính), bán kính cho phép 200 m. Đặt null để bỏ giới hạn */
+const QUAN={lat:21.01394,lon:105.79748,r:200};
 async function mk(u){const h=await sha(KEY+'|'+u);let c='';for(let i=0;i<6;i++)c+=AL[parseInt(h.substr(i*2,2),16)%31];return c}
 const clean=s=>String(s).toUpperCase().replace(/[^A-Z0-9]/g,'');
 const un=s=>norm(s).replace(/[^a-z0-9]/g,'').slice(0,12);
